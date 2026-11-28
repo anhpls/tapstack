@@ -11,11 +11,14 @@ struct CardView: View {
     let card: LoyaltyCard
     
     var body: some View {
-        if !card.isVerified, let url = card.imageURL {
-            // personal card: the real scanned artwork, presented like a premium card
+        if let url = card.imageURL {
+            // real scanned artwork. verified cards show progress, personal ones show they're pending
             RealCardView(imageURL: url,
                          aspectRatio: card.imageAspect ?? 1.75,
-                         badge: "Not verified · \(card.stamps) pending", title: card.shopName)
+                         badge: card.isVerified
+                            ? "\(min(card.stamps, card.stampsNeeded))/\(card.stampsNeeded) stamps"
+                            : "Not verified · \(card.stamps) pending",
+                         title: card.shopName)
         } else {
             standardCard
         }

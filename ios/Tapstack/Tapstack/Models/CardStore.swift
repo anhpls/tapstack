@@ -15,6 +15,9 @@ struct MembershipRow: Decodable {
     let member_number: String
     let shops: ShopEmbed
     let balance: Int
+    let card_image_path: String?
+    let card_back_image_path: String?
+    let card_image_aspect: Double?
 
     struct ShopEmbed: Decodable {
         let id: UUID
@@ -30,7 +33,7 @@ struct MembershipRow: Decodable {
  
 
     // database row -> the card your views already know how to draw
-    func toCard() -> LoyaltyCard? {
+    func toCard(imageURL: URL? = nil, backImageURL: URL? = nil) -> LoyaltyCard? {
         guard let program = shops.stamp_programs.first,
               let category = ShopCategory(rawValue: shops.category) else { return nil }
         return LoyaltyCard(
@@ -42,7 +45,11 @@ struct MembershipRow: Decodable {
             stamps: balance,
             stampsNeeded: program.stamps_needed,
             reward: program.reward,
-            shopID: shops.id
+            shopID: shops.id,
+            imageURL: imageURL,
+                    backImageURL: backImageURL,
+                    imageAspect: card_image_aspect.map { CGFloat($0) },
+                    backImageAspect: card_image_aspect.map { CGFloat($0) }, // only one aspect is saved, front and back match
         )
     }
 }
@@ -83,13 +90,19 @@ final class CardStore {
             let userID = try await supabase.auth.session.user.id
             let rows: [MembershipRow] = try await supabase
                 .from("memberships")
-                .select("id, member_number, shops(id, name, category, color_hex, stamp_programs(stamps_needed, reward)), balance")
+                .select("id, member_number, card_image_path, card_back_image_path, card_image_aspect, shops(id, name, category, color_hex, stamp_programs(stamps_needed, reward)), balance")
                 .eq("user_id", value: userID.uuidString)
                 .is("hidden_at", value: nil)
                 .order("created_at")
                 .execute()
                 .value
-            var all = rows.compactMap { $0.toCard() }
+            var all: [LoyaltyCard] = []
+            for row in rows {
+                // official cards keep the photos from a verified paper card
+                let front = await signedURL(row.card_image_path)
+                let back = await signedURL(row.card_back_image_path)
+                if let card = row.toCard(imageURL: front, backImageURL: back) { all.append(card) }
+            }
 
             let personal: [PersonalCardRow] = try await supabase
                 .from("personal_cards")

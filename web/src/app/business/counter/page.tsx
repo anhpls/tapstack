@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { getCurrentShop } from "@/lib/auth";
 import { Counter } from "@/components/counter";
+import { TransferVerify } from "@/components/transfer-verify";
 
 export default function CounterPage() {
   return (
@@ -13,6 +14,10 @@ export default function CounterPage() {
         <Heading />
       </Suspense>
       <Counter />
+      <h2 className="mt-12 text-xs font-bold uppercase tracking-wide text-[#6E7772]">
+        Verify Paper Card
+      </h2>
+      <TransferVerify />
     </div>
   );
 }
