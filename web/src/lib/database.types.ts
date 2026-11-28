@@ -103,6 +103,24 @@ export type Database = {
         }
         Relationships: []
       }
+      profiles: {
+        Row: {
+          display_name: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          display_name?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          display_name?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       redemption_requests: {
         Row: {
           code: string
@@ -445,6 +463,17 @@ export type Database = {
         Args: { p_code: string; p_confirmed: number; p_shop_id: string }
         Returns: number
       }
+      counter_card: {
+        Args: { p_member_number: string; p_shop_id: string }
+        Returns: {
+          balance: number
+          max_per_visit: number
+          member_number: string
+          pending_code: string
+          reward: string
+          stamps_needed: number
+        }[]
+      }
       give_stamps: {
         Args: { p_count?: number; p_member_number: string }
         Returns: number
@@ -513,6 +542,7 @@ export type Database = {
         Returns: {
           email: string
           is_you: boolean
+          name: string
           role: Database["public"]["Enums"]["shop_role"]
           user_id: string
         }[]

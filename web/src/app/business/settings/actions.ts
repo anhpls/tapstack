@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { getCurrentShop } from "@/lib/auth";
+import { getMe } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import type { StaffShop } from "@/lib/auth";
 
@@ -99,5 +100,27 @@ export async function saveShop(
     return { error: "Couldn't save. Do you have access to this shop?" };
 
   revalidatePath("/business", "layout"); // the name shows in the sidebar + overview
+  return { saved: true };
+}
+
+export async function saveName(
+  _prev: TeamState,
+  form: FormData,
+): Promise<TeamState> {
+  const me = await getMe();
+  const name = String(form.get("display_name") ?? "").trim();
+  if (!name || name.length > 40)
+    return { error: "Name has to be 1 to 40 characters." };
+
+  const supabase = await createClient();
+  // upsert = make the row if it's not there, update it if it is
+  const { error } = await supabase.from("profiles").upsert({
+    user_id: me.id,
+    display_name: name,
+    updated_at: new Date().toISOString(),
+  });
+
+  if (error) return { error: error.message };
+  revalidatePath("/", "layout"); // sidebar + team list both show it
   return { saved: true };
 }

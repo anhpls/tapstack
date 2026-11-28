@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { Sidebar } from "@/components/sidebar";
-import { getStaffShops, getCurrentShop } from "@/lib/auth";
+import { getStaffShops, getCurrentShop, getMe } from "@/lib/auth";
 
 export default function BusinessLayout({ children }: LayoutProps<"/business">) {
   return (
@@ -17,10 +17,15 @@ async function StaffGate({ children }: { children: React.ReactNode }) {
   if (shops.length === 0) redirect("/");
 
   const current = await getCurrentShop();
+  const me = await getMe();
 
   return (
     <div className="flex min-h-screen bg-[#F6F5F1]">
-      <Sidebar shops={shops} currentId={current.id} />
+      <Sidebar
+        shops={shops}
+        currentId={current.id}
+        me={{ name: me.name ?? me.email, role: current.role }}
+      />
       <main className="flex-1 p-8">{children}</main>
     </div>
   );

@@ -11,7 +11,13 @@ import {
 import type { StaffShop } from "@/lib/auth";
 
 type Role = StaffShop["role"];
-type Member = { user_id: string; email: string; role: Role; is_you: boolean };
+type Member = {
+  name: string | null;
+  user_id: string;
+  email: string;
+  role: Role;
+  is_you: boolean;
+};
 type Invite = { id: string; email: string; role: Role };
 
 export function Team({
@@ -49,11 +55,14 @@ export function Team({
               className="flex items-center justify-between gap-4 border-t border-[#EFEDE7] px-6 py-3.5 first:border-t-0"
             >
               <p className="truncate text-sm font-semibold">
-                {m.email}{" "}
+                {m.name ?? m.email}{" "}
                 {m.is_you && (
                   <span className="font-normal text-[#6E7772]">(you)</span>
                 )}
               </p>
+              {m.name && (
+                <p className="truncate text-xs text-[#6E7772]">{m.email}</p>
+              )}
               <div className="flex items-center gap-2">
                 {isOwner ? (
                   <select

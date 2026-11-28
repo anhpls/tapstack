@@ -2,7 +2,7 @@ import "server-only";
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import type { Database } from "@/lib/database.types"
+import type { Database } from "@/lib/database.types";
 import { cookies } from "next/headers";
 import { cache } from "react";
 
@@ -13,7 +13,7 @@ export type StaffShop = {
 };
 
 // who's signed in, and which shops they work at
-export const getStaffShops = cache(async(): Promise<StaffShop[]> => {
+export const getStaffShops = cache(async (): Promise<StaffShop[]> => {
   await connection();
   const supabase = await createClient();
 
@@ -52,3 +52,24 @@ export async function getCurrentShop(): Promise<StaffShop> {
   // only trust the cookie if it's a shop you actually work at
   return shops.find((s) => s.id === saved) ?? shops[0];
 }
+
+// you: id, email, and your display name (null if you haven't set one)
+export const getMe = cache(async () => {
+  await connection();
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+  const claims = data?.claims;
+  if (!claims) redirect("/login");
+
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("display_name")
+    .eq("user_id", claims.sub)
+    .maybeSingle(); // maybe = no row yet is fine
+
+  return {
+    id: claims.sub,
+    email: claims.email ?? "",
+    name: profile?.display_name ?? null,
+  };
+});

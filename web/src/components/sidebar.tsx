@@ -20,9 +20,11 @@ const nav = [
 export function Sidebar({
   shops,
   currentId,
+  me,
 }: {
   shops: StaffShop[];
   currentId: string;
+  me: { name: string; role: string };
 }) {
   const pathname = usePathname();
 
@@ -69,6 +71,15 @@ export function Sidebar({
       >
         Switch to personal
       </Link>
+
+      {/* who's signed in (rough spot, ui pass will place it properly) */}
+      <div className="mt-8 border-t border-[#E6E3DC] px-3 pt-4">
+        <p className="truncate text-sm font-semibold text-[#1E2B2A]">
+          {me.name}
+        </p>
+        <p className="text-xs capitalize text-[#6E7772]">{me.role}</p>
+      </div>
+
       {/* a form so it works as a real post, even before js loads */}
       <form action={signOut}>
         <button className="mt-1 block w-full rounded-xl px-3 py-2 text-left text-sm font-semibold text-[#6E7772] hover:bg-[#ECEFEA]">
