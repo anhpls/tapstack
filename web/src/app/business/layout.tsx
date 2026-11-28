@@ -20,13 +20,13 @@ async function StaffGate({ children }: { children: React.ReactNode }) {
   const me = await getMe();
 
   return (
-    <div className="flex min-h-screen bg-[#F6F5F1]">
+    <div className="flex min-h-screen bg-paper">
       <Sidebar
         shops={shops}
         currentId={current.id}
         me={{ name: me.name ?? me.email, role: current.role }}
       />
-      <main className="flex-1 p-8">{children}</main>
+      <main className="min-w-0 flex-1 px-10 pb-12 pt-8">{children}</main>
     </div>
   );
 }

@@ -9,6 +9,8 @@ import {
   Users,
   Settings,
   ScanLine,
+  LogOut,
+  ArrowLeftRight,
 } from "lucide-react";
 import Image from "next/image";
 import type { StaffShop } from "@/lib/auth";
@@ -35,65 +37,73 @@ export function Sidebar({
   me: { name: string; role: string };
 }) {
   const pathname = usePathname();
+  const item =
+    "flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[15px] font-semibold transition-colors";
 
   return (
-    <aside className="hidden w-60 shrink-0 border-r border-neutral-200 bg-white px-4 py-6 md:block">
-      <Link href="/business" className="mb-8 block px-2">
+    // sticky so the menu stays put while long pages scroll
+    <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col gap-7 overflow-y-auto border-r border-line bg-white px-4.5 py-7 md:flex">
+      <Link href="/business" className="px-2">
+        {/* wordmark is 361x100, so 44px tall = ~159 wide */}
         <Image
           src="/brand/tapstack-wordmark.svg"
           alt="Tapstack"
-          width={130}
-          height={36}
+          width={159}
+          height={44}
           priority
         />
       </Link>
 
-      {/* which shop you're managing */}
-      <div className="mb-6">
-        <ShopSwitcher shops={shops} currentId={currentId} />
-      </div>
+      <ShopSwitcher shops={shops} currentId={currentId} />
 
-      <nav className="space-y-1">
+      <nav className="flex flex-col gap-1">
         {nav.map(({ href, label, icon: Icon }) => {
-          const active = pathname === href;
+          // overview only lights up on itself, the rest also on their sub pages
+          const active =
+            href === "/business"
+              ? pathname === href
+              : pathname.startsWith(href);
           return (
             <Link
               key={href}
               href={href}
-              className={`flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition ${
-                active
-                  ? "bg-neutral-900 text-white"
-                  : "text-neutral-600 hover:bg-neutral-100"
-              }`}
+              aria-current={active ? "page" : undefined}
+              className={`${item} ${active ? "bg-active text-ink" : "text-ink-soft hover:bg-hover"}`}
             >
-              <Icon className="h-4 w-4" />
+              <Icon className="h-4.5 w-4.5" />
               {label}
             </Link>
           );
         })}
       </nav>
-      {/* hop back to your own cards */}
-      <Link
-        href="/"
-        className="mt-8 block rounded-xl px-3 py-2 text-sm font-semibold text-[#4E5A55] hover:bg-[#ECEFEA]"
-      >
-        Switch to personal
-      </Link>
 
-      {/* who's signed in (rough spot, ui pass will place it properly) */}
-      <div className="mt-8 border-t border-[#E6E3DC] px-3 pt-4">
-        <p className="truncate text-sm font-semibold text-[#1E2B2A]">
-          {me.name}
-        </p>
-        <p className="text-xs capitalize text-[#6E7772]">{me.role}</p>
+      {/* pinned to the bottom */}
+      <div className="mt-auto flex flex-col gap-3">
+        <Link href="/" className={`${item} text-ink-soft hover:bg-hover`}>
+          <ArrowLeftRight className="h-4.5 w-4.5" />
+          Switch to personal
+        </Link>
+        <div className="flex items-center gap-3 border-t border-line pl-2.5 pr-1.5 pt-3.5">
+          <span
+            aria-hidden
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-soft text-sm font-bold text-blue-ink"
+          >
+            {me.name.charAt(0).toUpperCase()}
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-bold">{me.name}</p>
+            <p className="text-xs capitalize text-muted">{me.role}</p>
+          </div>
+          <form action={signOut}>
+            <button
+              aria-label="Sign out"
+              className="flex h-11 w-11 items-center justify-center rounded-xl text-muted hover:bg-hover hover:text-ink"
+            >
+              <LogOut className="h-4.5 w-4.5" />
+            </button>
+          </form>
+        </div>
       </div>
-
-      {/* a form so it works as a real post, even before js loads */}
-      <form action={signOut}>
-        <button className="mt-1 block w-full rounded-xl px-3 py-2 text-left text-sm font-semibold text-[#6E7772] hover:bg-[#ECEFEA]">
-          Sign out
-        </button>
-      </form>
     </aside>
   );
 }
