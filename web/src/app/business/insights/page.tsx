@@ -1,15 +1,15 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { getCurrentShop } from "@/lib/auth";
-import { getProgramKind } from "@/lib/program";
-import { getShopBirthdays } from "@/lib/birthdays";
-import { getCustomers, type Status } from "@/lib/customers";
-import { getDayEvents, getDeals, getDrift, getInsights, type DealResult, type InsightsData } from "@/lib/analytics";
-import { hourLabel, hourShort, shopClock } from "@/lib/tz";
-import { DealBoard } from "@/components/deal-board";
-import { DriftList } from "@/components/drift-list";
-import { DealSimulator, type SimInputs } from "@/components/deal-simulator";
-import { DayReplay } from "@/components/day-replay";
+import { getProgramKind } from "@/lib/data/program";
+import { getShopBirthdays } from "@/lib/data/birthdays";
+import { getCustomers, type Status } from "@/lib/data/customers";
+import { getDayEvents, getDeals, getDrift, getInsights, type DealResult, type InsightsData } from "@/lib/data/analytics";
+import { hourLabel, hourShort, shopClock } from "@/lib/utils/tz";
+import { DealBoard } from "@/components/insights/deal-board";
+import { DriftList } from "@/components/insights/drift-list";
+import { DealSimulator, type SimInputs } from "@/components/insights/deal-simulator";
+import { DayReplay } from "@/components/insights/day-replay";
 
 // sage scale, quiet -> busy
 const SCALE = ["#F1F4F1", "#DCE5DF", "#C9D6CF", "#A9BFB3", "#8FA89B", "#5E7F6E"];

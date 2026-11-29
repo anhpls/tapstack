@@ -2,10 +2,10 @@
 
 import Anthropic from "@anthropic-ai/sdk";
 import { getCurrentShop } from "@/lib/auth";
-import { getOverviewStats } from "@/lib/stats";
-import { getDeals, getDrift, getInsights, getTodayVsTypical } from "@/lib/analytics";
-import { getFeed } from "@/lib/feed";
-import { getCustomers } from "@/lib/customers";
+import { getOverviewStats } from "@/lib/data/stats";
+import { getDeals, getDrift, getInsights, getTodayVsTypical } from "@/lib/data/analytics";
+import { getFeed } from "@/lib/data/feed";
+import { getCustomers } from "@/lib/data/customers";
 
 export type AskResult = { answer?: string; stat?: string; statLabel?: string; error?: string };
 

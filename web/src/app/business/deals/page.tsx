@@ -2,18 +2,18 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { getCurrentShop } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { getDeals, getDrift, getInsights } from "@/lib/analytics";
-import { pctChange, signed } from "@/lib/format";
-import { nowMs, shopClock } from "@/lib/tz";
-import { getShopBirthdays } from "@/lib/birthdays";
-import { getProgramKind } from "@/lib/program";
-import { say } from "@/lib/units";
-import { DealBuilder, type Draft, type Forecast } from "@/components/deal-builder";
+import { getDeals, getDrift, getInsights } from "@/lib/data/analytics";
+import { pctChange, signed } from "@/lib/utils/format";
+import { nowMs, shopClock } from "@/lib/utils/tz";
+import { getShopBirthdays } from "@/lib/data/birthdays";
+import { getProgramKind } from "@/lib/data/program";
+import { say } from "@/lib/domain/units";
+import { DealBuilder, type Draft, type Forecast } from "@/components/deals/deal-builder";
 import { endDeal, deleteDeal } from "./actions";
 import { endOffer, deleteOffer, type OfferInput } from "./offer-actions";
-import { DealKind } from "@/components/deal-kind";
-import { OfferBuilder } from "@/components/offer-builder";
-import { describeOffer, limitLabel, offerStub } from "@/lib/offers";
+import { DealKind } from "@/components/deals/deal-kind";
+import { OfferBuilder } from "@/components/deals/offer-builder";
+import { describeOffer, limitLabel, offerStub } from "@/lib/domain/offers";
 
 const DOWS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const DAY = 86400000;
@@ -53,7 +53,7 @@ async function Deals({ searchParams }: { searchParams: PageProps<"/business/deal
     getProgramKind(shop.id),
     supabase
       .from("offers")
-      .select("id, name, kind, item, free_item, value, min_spend, starts_at, ends_at, days_of_week, start_time, end_time, audience, limit_kind, limit_n, require_code")
+      .select("id, name, kind, item, free_item, value, min_spend, cost_per_use, starts_at, ends_at, days_of_week, start_time, end_time, audience, limit_kind, limit_n, require_code")
       .eq("shop_id", shop.id)
       .order("starts_at", { ascending: false }),
     supabase.rpc("offer_results", { p_shop_id: shop.id }),
@@ -83,11 +83,19 @@ async function Deals({ searchParams }: { searchParams: PageProps<"/business/deal
   let initial: Draft | undefined;
   let note: string | undefined;
   const planOffer = str("from") === "plan" && str("type") === "offer";
+  const editOffer = ((offerRows ?? []) as unknown as OfferRow[]).find((o) => o.id === str("editOffer") && new Date(o.ends_at).getTime() > now);
+  // a saved offer back into the builder's shape, dates in the shop's own clock
+  const ymdIn = (iso: string) => new Date(iso).toLocaleDateString("en-CA", { timeZone: tz });
   if (str("from") === "plan" && !planOffer) {
     const mult = Number(str("mult"));
     const aud = str("audience");
     initial = { name: str("name"), multiplier: [2, 3, 4, 5].includes(mult) ? mult : 2, mode: "stretch", start: str("start"), end: str("end"), days: [], from: "", until: "", audience: (["everyone", "new", "drifting", "birthday"].includes(aud) ? aud : "everyone") as Draft["audience"] };
     note = "Filled in from your plan. Check it, then schedule.";
+  }
+  const editing = promos.find((p) => p.id === str("edit") && t(p.ends_at) > now);
+  if (editing) {
+    initial = runAgainDraft(editing, tz, false);
+    note = "Changes apply right away, also to a deal that’s already live.";
   }
   const again = promos.find((p) => p.id === str("again"));
   if (again) {
@@ -161,15 +169,35 @@ async function Deals({ searchParams }: { searchParams: PageProps<"/business/deal
 
       {canEdit ? (
         <DealKind
-          initialKind={planOffer ? "offer" : "boost"}
+          initialKind={planOffer || editOffer ? "offer" : "boost"}
           points={kind.points}
-          boosts={<DealBuilder key={str("again") || str("start") || "builder"} forecast={forecast} initial={initial} note={note} />}
+          boosts={<DealBuilder key={str("edit") || str("again") || str("start") || "builder"} forecast={forecast} initial={initial} note={note} editId={editing?.id} />}
           offers={
             <OfferBuilder
-              key={planOffer ? str("start") + str("kind") : "offers"}
+              key={editOffer ? `edit-${editOffer.id}` : planOffer ? str("start") + str("kind") : "offers"}
               shopName={shop.name}
+              editId={editOffer?.id}
               initial={
-                planOffer
+                editOffer
+                  ? {
+                      name: editOffer.name,
+                      kind: editOffer.kind as OfferInput["kind"],
+                      item: editOffer.item ?? "",
+                      free_item: editOffer.free_item ?? "",
+                      value: editOffer.value === null ? null : Number(editOffer.value),
+                      min_spend: editOffer.min_spend === null ? null : Number(editOffer.min_spend),
+                      cost_per_use: editOffer.cost_per_use === null ? null : Number(editOffer.cost_per_use),
+                      start: ymdIn(editOffer.starts_at),
+                      end: ymdIn(editOffer.ends_at),
+                      days: editOffer.days_of_week ?? [],
+                      from: editOffer.start_time?.slice(0, 5) ?? "",
+                      until: editOffer.end_time?.slice(0, 5) ?? "",
+                      audience: editOffer.audience as OfferInput["audience"],
+                      limit_kind: editOffer.limit_kind as OfferInput["limit_kind"],
+                      limit_n: editOffer.limit_n,
+                      require_code: editOffer.require_code,
+                    }
+                  : planOffer
                   ? {
                       kind: (["bogo", "percent", "amount", "addon", "price"].includes(str("kind")) ? str("kind") : "bogo") as OfferInput["kind"],
                       value: Number(str("value")) || null,
@@ -244,9 +272,12 @@ async function Deals({ searchParams }: { searchParams: PageProps<"/business/deal
                   {isLive && <p className="text-xs text-ink-soft">{soFar(d)}</p>}
                 </div>
                 {canEdit && (
-                  <form action={isLive ? endDeal.bind(null, d.id) : deleteDeal.bind(null, d.id)}>
-                    <button className="whitespace-nowrap rounded-full border border-[#D5D9D2] px-3 py-1.5 text-xs font-bold hover:border-ink">{isLive ? "End now" : "Cancel"}</button>
-                  </form>
+                  <div className="flex gap-1.5">
+                    <Link href={`/business/deals?edit=${d.id}`} scroll={false} className="whitespace-nowrap rounded-full border border-[#D5D9D2] px-3 py-1.5 text-xs font-bold hover:border-ink">Edit</Link>
+                    <form action={isLive ? endDeal.bind(null, d.id) : deleteDeal.bind(null, d.id)}>
+                      <button className="whitespace-nowrap rounded-full border border-[#D5D9D2] px-3 py-1.5 text-xs font-bold hover:border-ink">{isLive ? "End now" : "Cancel"}</button>
+                    </form>
+                  </div>
                 )}
               </div>
             );
@@ -287,11 +318,11 @@ async function Deals({ searchParams }: { searchParams: PageProps<"/business/deal
 }
 
 // same deal, moved forward to start on the same weekday next time
-function runAgainDraft(d: Promo, tz: string): Draft {
+function runAgainDraft(d: Promo, tz: string, shift = true): Draft {
   const start = new Date(d.starts_at);
   const lengthMs = new Date(d.ends_at).getTime() - start.getTime();
   // keep the weekday and time of day, jump forward whole weeks until it's in the future
-  const weeks = Math.max(1, Math.ceil((Date.now() - start.getTime()) / (7 * DAY)));
+  const weeks = shift ? Math.max(1, Math.ceil((Date.now() - start.getTime()) / (7 * DAY))) : 0;
   const s = new Date(start.getTime() + weeks * 7 * DAY);
   const e = new Date(s.getTime() + lengthMs);
   const localStr = (x: Date) => {
@@ -313,7 +344,7 @@ function runAgainDraft(d: Promo, tz: string): Draft {
 }
 
 type OfferRow = {
-  id: string; name: string; kind: string; item: string | null; free_item: string | null; value: number | null; min_spend: number | null;
+  id: string; name: string; kind: string; item: string | null; free_item: string | null; value: number | null; min_spend: number | null; cost_per_use: number | null;
   starts_at: string; ends_at: string; days_of_week: number[] | null; start_time: string | null; end_time: string | null;
   audience: string; limit_kind: string; limit_n: number | null; require_code: boolean;
 };
@@ -360,9 +391,12 @@ function OffersList({ rows, stats, canEdit, day }: { rows: OfferRow[]; stats: Of
               </div>
             )}
             {canEdit && (live || soon) && (
-              <form action={live ? endOffer.bind(null, o.id) : deleteOffer.bind(null, o.id)}>
-                <button className="whitespace-nowrap rounded-full border border-[#D5D9D2] px-3 py-1.5 text-xs font-bold hover:border-ink">{live ? "End now" : "Cancel"}</button>
-              </form>
+              <div className="flex gap-1.5">
+                <Link href={`/business/deals?editOffer=${o.id}`} scroll={false} className="whitespace-nowrap rounded-full border border-[#D5D9D2] px-3 py-1.5 text-xs font-bold hover:border-ink">Edit</Link>
+                <form action={live ? endOffer.bind(null, o.id) : deleteOffer.bind(null, o.id)}>
+                  <button className="whitespace-nowrap rounded-full border border-[#D5D9D2] px-3 py-1.5 text-xs font-bold hover:border-ink">{live ? "End now" : "Cancel"}</button>
+                </form>
+              </div>
             )}
           </div>
         );

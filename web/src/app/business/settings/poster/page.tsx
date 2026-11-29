@@ -1,8 +1,8 @@
 import { Suspense } from "react";
 import { getCurrentShop } from "@/lib/auth";
-import { getPosterData } from "@/lib/poster-data";
-import { posterFonts } from "@/lib/poster-fonts";
-import { PosterStudio } from "@/components/poster-studio";
+import { getPosterData } from "@/lib/data/poster-data";
+import { posterFonts } from "@/lib/posters/poster-fonts";
+import { PosterStudio } from "@/components/posters/poster-studio";
 
 export default function PosterStudioPage() {
   return (

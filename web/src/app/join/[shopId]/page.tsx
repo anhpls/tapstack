@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Image from "next/image";
 import { createClient } from "@/lib/supabase/server";
-import { BirthdayForm } from "@/components/birthday-form";
+import { BirthdayForm } from "@/components/join/birthday-form";
 
 // the qr poster at the counter points here. the proxy sends signed out people
 // through login first and brings them back

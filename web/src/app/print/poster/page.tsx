@@ -1,11 +1,11 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { getCurrentShop } from "@/lib/auth";
-import { getPosterData } from "@/lib/poster-data";
-import { posterFonts } from "@/lib/poster-fonts";
-import { SIZES, sizeOf, type SizeKey } from "@/lib/poster";
-import { PrintButton } from "@/components/print-button";
-import { PosterArt } from "@/components/poster-art";
+import { getPosterData } from "@/lib/data/poster-data";
+import { posterFonts } from "@/lib/posters/poster-fonts";
+import { SIZES, sizeOf, type SizeKey } from "@/lib/posters/poster";
+import { PrintButton } from "@/components/layout/print-button";
+import { PosterArt } from "@/components/posters/poster-art";
 
 // the saved poster at real size. ?size= prints the same design at another size
 export default function PosterPage({

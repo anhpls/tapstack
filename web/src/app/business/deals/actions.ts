@@ -8,7 +8,16 @@ export type DealState = { error?: string; saved?: boolean };
 
 const AUDIENCES = ["everyone", "new", "drifting", "birthday"] as const;
 
-export async function addDeal(_prev: DealState, form: FormData): Promise<DealState> {
+export async function addDeal(prev: DealState, form: FormData): Promise<DealState> {
+  return saveDeal(null, form);
+}
+
+// change a live or scheduled deal. past ones stay as history
+export async function updateDeal(id: string, form: FormData): Promise<DealState> {
+  return saveDeal(id, form);
+}
+
+async function saveDeal(id: string | null, form: FormData): Promise<DealState> {
   const shop = await getCurrentShop();
   if (shop.role === "staff") return { error: "Only owners and managers can add deals." };
 
@@ -31,8 +40,7 @@ export async function addDeal(_prev: DealState, form: FormData): Promise<DealSta
   if (!AUDIENCES.includes(audience as (typeof AUDIENCES)[number])) return { error: "Pick who it's for." };
 
   const supabase = await createClient();
-  // unlike update, a blocked insert DOES throw an rls error, so no row check needed
-  const { error } = await supabase.from("stamp_promos").insert({
+  const row = {
     shop_id: shop.id,
     name,
     multiplier,
@@ -42,9 +50,17 @@ export async function addDeal(_prev: DealState, form: FormData): Promise<DealSta
     start_time: from || null,
     end_time: until || null,
     audience,
-  });
-
-  if (error) return { error: error.message };
+  };
+  if (id) {
+    // only deals that haven't ended can be edited
+    const { data, error } = await supabase.from("stamp_promos").update(row).eq("id", id).eq("shop_id", shop.id).gt("ends_at", new Date().toISOString()).select("id");
+    if (error) return { error: error.message };
+    if (!data?.length) return { error: "That deal already ended, so it can't be changed. Run it again instead." };
+  } else {
+    // unlike update, a blocked insert DOES throw an rls error, so no row check needed
+    const { error } = await supabase.from("stamp_promos").insert(row);
+    if (error) return { error: error.message };
+  }
   revalidatePath("/business/deals");
   return { saved: true };
 }

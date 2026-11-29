@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { AlphaBadge } from "@/components/layout/alpha-badge";
 import { getStaffShops } from "@/lib/auth";
 import { signOut } from "./actions";
 
@@ -8,13 +9,16 @@ export default function PersonalHome() {
   return (
     <main className="min-h-screen bg-[#F6F5F1] px-6 py-8">
       <header className="mx-auto flex max-w-5xl items-center justify-between">
-        <Image
-          src="/brand/tapstack-wordmark.svg"
-          alt="Tapstack"
-          width={130}
-          height={36}
-          priority
-        />
+        <div className="flex flex-col gap-1.5">
+          <Image
+            src="/brand/tapstack-wordmark.svg"
+            alt="Tapstack"
+            width={130}
+            height={36}
+            priority
+          />
+          <AlphaBadge />
+        </div>
         <div className="flex items-center gap-3">
           <Suspense fallback={null}>
             <BusinessSwitch />

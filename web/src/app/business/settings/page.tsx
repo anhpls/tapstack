@@ -2,15 +2,15 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { getCurrentShop, getMe, type StaffShop } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { ShopForm } from "@/components/shop-form";
-import { Team } from "@/components/team";
-import { NameForm } from "@/components/name-form";
-import { CopyLink } from "@/components/copy-link";
-import { PosterArt } from "@/components/poster-art";
-import { getPosterData } from "@/lib/poster-data";
-import { posterFonts } from "@/lib/poster-fonts";
-import { STYLES, sizeOf } from "@/lib/poster";
-import { PauseToggle } from "@/components/pause-toggle";
+import { ShopForm } from "@/components/settings/shop-form";
+import { Team } from "@/components/settings/team";
+import { NameForm } from "@/components/settings/name-form";
+import { CopyLink } from "@/components/settings/copy-link";
+import { PosterArt } from "@/components/posters/poster-art";
+import { getPosterData } from "@/lib/data/poster-data";
+import { posterFonts } from "@/lib/posters/poster-fonts";
+import { STYLES, sizeOf } from "@/lib/posters/poster";
+import { PauseToggle } from "@/components/settings/pause-toggle";
 import { Store, Palette, Users, QrCode, Plug, TriangleAlert, UserRound, Printer, Tent, Nfc, type LucideIcon } from "lucide-react";
 
 const SECTIONS = [
@@ -94,7 +94,7 @@ async function Kit({ shopId }: { shopId: string }) {
   const fit = Math.min(300 / baseW, 400 / baseH);
   const items: { title: string; sub: string; icon: LucideIcon; href?: string; action: string }[] = [
     { title: "Poster studio", sub: "9 styles, any size, any color, or upload your own art", icon: Printer, href: "/business/settings/poster", action: "Design poster" },
-    { title: "Table tents", sub: "Folded cards for tables, 4 per page. Cut, fold, done.", icon: Tent, href: "/print/tents", action: "Open tents" },
+    { title: "Table tents", sub: "Folded cards for tables, 4 per page. Their own words and colors.", icon: Tent, href: "/business/settings/tents", action: "Design tents" },
     { title: "NFC tap sticker", sub: "Pre-linked to your shop. Customers tap their phone to join.", icon: Nfc, action: "Coming soon" },
   ];
   return (
@@ -147,9 +147,10 @@ async function Kit({ shopId }: { shopId: string }) {
 
 async function ShopPart({ shopId, canEdit, part }: { shopId: string; canEdit: boolean; part: "shop" | "brand" }) {
   const supabase = await createClient();
-  const [{ data: shop }, { data: program }] = await Promise.all([
+  const [{ data: shop }, { data: program }, { data: levels }] = await Promise.all([
     supabase.from("shops").select("name, category, color_hex, address, hours, timezone").eq("id", shopId).single(),
-    supabase.from("stamp_programs").select("reward, stamps_needed").eq("shop_id", shopId).maybeSingle(),
+    supabase.from("stamp_programs").select("reward, stamps_needed, earn_type").eq("shop_id", shopId).maybeSingle(),
+    supabase.from("reward_levels").select("points, name").eq("shop_id", shopId).order("points"),
   ]);
   if (!shop) return null;
   return (
@@ -160,7 +161,7 @@ async function ShopPart({ shopId, canEdit, part }: { shopId: string; canEdit: bo
         <Title sub="This is what your card looks like in customers’ stacks.">Card and brand</Title>
       )}
       {/* key so switching tabs resets the form state */}
-      <ShopForm key={part} shop={shop} canEdit={canEdit} part={part} reward={program?.reward ?? undefined} stamps={program?.stamps_needed ?? undefined} />
+      <ShopForm key={part} shop={shop} canEdit={canEdit} part={part} reward={program?.reward ?? undefined} stamps={program?.stamps_needed ?? undefined} points={program?.earn_type === "spend"} levels={levels ?? []} />
     </>
   );
 }

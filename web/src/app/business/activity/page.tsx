@@ -1,13 +1,13 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
-import { getProgramKind } from "@/lib/program";
+import { getProgramKind } from "@/lib/data/program";
 import { getCurrentShop } from "@/lib/auth";
-import { getFeed, type FeedItem } from "@/lib/feed";
-import { describeFeedItem } from "@/lib/describe-feed";
-import { shopClock } from "@/lib/tz";
-import { CustomerSearch } from "@/components/customer-search";
-import { LiveUpdates } from "@/components/live-updates";
+import { getFeed, type FeedItem } from "@/lib/data/feed";
+import { describeFeedItem } from "@/lib/domain/describe-feed";
+import { shopClock } from "@/lib/utils/tz";
+import { CustomerSearch } from "@/components/customers/customer-search";
+import { LiveUpdates } from "@/components/layout/live-updates";
 
 const KINDS = [
   { key: "all", label: "All" },

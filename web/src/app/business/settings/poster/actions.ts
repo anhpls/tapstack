@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getCurrentShop } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { FONTS, SCHEMES, SIZES, STYLES, type PosterDesign } from "@/lib/poster";
+import { FONTS, SCHEMES, SIZES, STYLES, type PosterDesign } from "@/lib/posters/poster";
 
 // saves the whole design. returns an error message or null
 export async function savePoster(d: PosterDesign) {

@@ -1,12 +1,12 @@
 import { Suspense } from "react";
 import { getCurrentShop } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { getCustomers } from "@/lib/customers";
-import { getOverviewStats } from "@/lib/stats";
-import { getInsights } from "@/lib/analytics";
-import { RewardsEditor, type ShopRhythm } from "@/components/rewards-editor";
-import { PointsEditor } from "@/components/points-editor";
-import { ProgramPicker } from "@/components/program-picker";
+import { getCustomers } from "@/lib/data/customers";
+import { getOverviewStats } from "@/lib/data/stats";
+import { getInsights } from "@/lib/data/analytics";
+import { RewardsEditor, type ShopRhythm } from "@/components/rewards/rewards-editor";
+import { PointsEditor } from "@/components/rewards/points-editor";
+import { ProgramPicker } from "@/components/rewards/program-picker";
 
 export default function RewardsPage() {
   return (

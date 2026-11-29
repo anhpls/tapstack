@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { getCurrentShop } from "@/lib/auth";
-import { Counter } from "@/components/counter";
-import { TransferVerify } from "@/components/transfer-verify";
+import { Counter } from "@/components/counter/counter";
+import { TransferVerify } from "@/components/counter/transfer-verify";
 
 export default function CounterPage({ searchParams }: PageProps<"/business/counter">) {
   return (

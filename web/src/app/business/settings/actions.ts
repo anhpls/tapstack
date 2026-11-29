@@ -5,7 +5,7 @@ import { getCurrentShop } from "@/lib/auth";
 import { getMe } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import type { StaffShop } from "@/lib/auth";
-import { TIMEZONES as timezones } from "@/lib/tz";
+import { TIMEZONES as timezones } from "@/lib/utils/tz";
 
 export type ShopState = { error?: string; saved?: boolean };
 export type TeamState = { error?: string; saved?: boolean };

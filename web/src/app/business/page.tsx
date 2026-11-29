@@ -1,20 +1,23 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { Plus } from "lucide-react";
-import { getProgramKind } from "@/lib/program";
+import { getProgramKind } from "@/lib/data/program";
+import { getNightShift } from "@/lib/data/night-shift";
+import { ShiftNotes } from "@/components/night-shift/shift-notes";
+import { IdeaList } from "@/components/night-shift/idea-list";
 import { getCurrentShop } from "@/lib/auth";
-import { getOverviewStats, RANGES, type Range } from "@/lib/stats";
-import { getAttention } from "@/lib/attention";
-import { NeedsAttention } from "@/components/needs-attention";
-import { getFeed } from "@/lib/feed";
-import { LiveActivity } from "@/components/live-activity";
-import { LiveUpdates } from "@/components/live-updates";
-import { TodayChart } from "@/components/today-chart";
-import { AskShop } from "@/components/ask-shop";
-import { DealBoard } from "@/components/deal-board";
-import { DriftList } from "@/components/drift-list";
-import { getDeals, getDrift, getTodayVsTypical } from "@/lib/analytics";
-import { shopClock } from "@/lib/tz";
+import { getOverviewStats, RANGES, type Range } from "@/lib/data/stats";
+import { getAttention } from "@/lib/data/attention";
+import { NeedsAttention } from "@/components/overview/needs-attention";
+import { getFeed } from "@/lib/data/feed";
+import { LiveActivity } from "@/components/overview/live-activity";
+import { LiveUpdates } from "@/components/layout/live-updates";
+import { TodayChart } from "@/components/overview/today-chart";
+import { AskShop } from "@/components/overview/ask-shop";
+import { DealBoard } from "@/components/insights/deal-board";
+import { DriftList } from "@/components/insights/drift-list";
+import { getDeals, getDrift, getTodayVsTypical } from "@/lib/data/analytics";
+import { shopClock } from "@/lib/utils/tz";
 
 type Kpi = {
   label: string;
@@ -78,7 +81,7 @@ async function Overview({
 
   const shop = await getCurrentShop();
   // everything at once, none of these depend on each other
-  const [s, attention, feed, hours, deals, drift, kind] = await Promise.all([
+  const [s, attention, feed, hours, deals, drift, kind, night] = await Promise.all([
     getOverviewStats(shop.id, days),
     getAttention(shop.id),
     getFeed(shop.id, { limit: 5 }), // just a peek, the activity page has the rest
@@ -86,6 +89,7 @@ async function Overview({
     getDeals(shop.id),
     getDrift(shop.id),
     getProgramKind(shop.id),
+    getNightShift(shop.id),
   ]);
 
   const kpis: Kpi[] = [
@@ -159,6 +163,14 @@ async function Overview({
           </Link>
         </div>
       </header>
+
+      {/* night shift: this morning's notes and anything waiting for an OK */}
+      {night.runs[0] && (
+        <ShiftNotes run={night.runs[0]} mode={night.settings.mode} enabled={night.settings.enabled} tz={shop.timezone} />
+      )}
+      {night.ideas.some((i) => i.status === "pending") && (
+        <IdeaList ideas={night.ideas.filter((i) => i.status === "pending")} canDecide={shop.role !== "staff"} />
+      )}
 
       <NeedsAttention {...attention} />
       {/* realtime: refreshes this page when the counter does something */}

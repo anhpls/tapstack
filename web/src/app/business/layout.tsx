@@ -1,8 +1,8 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
-import { Sidebar } from "@/components/sidebar";
-import { BackToTop } from "@/components/back-to-top";
-import { PausedBanner } from "@/components/paused-banner";
+import { Sidebar } from "@/components/layout/sidebar";
+import { BackToTop } from "@/components/layout/back-to-top";
+import { PausedBanner } from "@/components/layout/paused-banner";
 import { getStaffShops, getCurrentShop, getMe } from "@/lib/auth";
 
 export default function BusinessLayout({ children }: LayoutProps<"/business">) {

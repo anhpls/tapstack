@@ -1,5 +1,5 @@
 import { getCurrentShop } from "@/lib/auth";
-import { getCustomers } from "@/lib/customers";
+import { getCustomers } from "@/lib/data/customers";
 
 // wrap anything with commas, quotes or newlines so spreadsheets read it right
 const cell = (v: unknown) => {

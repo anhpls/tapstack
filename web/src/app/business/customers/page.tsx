@@ -1,14 +1,14 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { Download, X, Plus, Gift, Wrench, Cake } from "lucide-react";
-import { getShopBirthdays } from "@/lib/birthdays";
+import { getShopBirthdays } from "@/lib/data/birthdays";
 import { getCurrentShop } from "@/lib/auth";
-import { getCustomers, getMemberDetail, type Customer, type Status } from "@/lib/customers";
+import { getCustomers, getMemberDetail, type Customer, type Status } from "@/lib/data/customers";
 import { createClient } from "@/lib/supabase/server";
-import { hourLabel } from "@/lib/tz";
-import { CustomerSearch } from "@/components/customer-search";
-import { MemberActions } from "@/components/member-actions";
-import { MemberProfileForm } from "@/components/member-profile-form";
+import { hourLabel } from "@/lib/utils/tz";
+import { CustomerSearch } from "@/components/customers/customer-search";
+import { MemberActions } from "@/components/customers/member-actions";
+import { MemberProfileForm } from "@/components/customers/member-profile-form";
 
 // chip colors + the "what to do about them" line for each group
 const groups: { key: string; status: Status; label: string; tip: string; chip: string; dot: string }[] = [

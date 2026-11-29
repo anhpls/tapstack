@@ -45,21 +45,14 @@ struct CardView: View {
             // too many stamps to draw as dots: a plain bar. otherwise one dot per stamp
             if card.usesPoints {
                 PointsLadder(points: card.stamps, levels: card.levels, fallbackTop: card.stampsNeeded, ink: ink, fill: card.color)
-            } else if card.stampsNeeded > 12 {
-                GeometryReader { geo in
-                    ZStack(alignment: .leading) {
-                        Capsule().fill(ink.opacity(0.2))
-                        Capsule().fill(ink)
-                            .frame(width: geo.size.width * min(1, Double(card.stamps) / Double(max(card.stampsNeeded, 1))))
-                    }
-                }
-                .frame(height: 12)
             } else {
-                HStack(spacing: 6) {
+                // always real stamp dots. past 10 they wrap onto a second row and shrink to fit
+                let perRow = min(card.stampsNeeded, 10)
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(minimum: 8, maximum: 18), spacing: 6), count: max(perRow, 1)),
+                          alignment: .leading, spacing: 6) {
                     ForEach(0..<card.stampsNeeded, id: \.self) { i in
                         Circle()
                             .fill(i < card.stamps ? ink : ink.opacity(0.2))
-                            .frame(maxWidth: 18, maxHeight: 18) // shrinks instead of pushing the card wider
                             .aspectRatio(1, contentMode: .fit)
                     }
                 }

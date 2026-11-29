@@ -3,6 +3,7 @@
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { AlphaBadge } from "@/components/layout/alpha-badge";
 
 export default function LoginPage() {
   // useSearchParams needs a suspense boundary with cacheComponents on
@@ -60,6 +61,7 @@ function Login() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-[#F6F5F1] px-6">
       <div className="w-full max-w-sm rounded-2xl border border-[#E6E3DC] bg-white p-8">
+        <AlphaBadge className="mb-3" />
         <h1 className="text-2xl font-bold text-[#1E2B2A]">
           Sign in to Tapstack
         </h1>

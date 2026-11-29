@@ -34,6 +34,15 @@ function shopMidnight(ymd: string, tz: string, endOfDay = false) {
 }
 
 export async function addOffer(o: OfferInput): Promise<string | null> {
+  return saveOffer(null, o);
+}
+
+// change a live or scheduled offer. uses so far stay counted
+export async function updateOffer(id: string, o: OfferInput): Promise<string | null> {
+  return saveOffer(id, o);
+}
+
+async function saveOffer(id: string | null, o: OfferInput): Promise<string | null> {
   const shop = await getCurrentShop();
   if (shop.role === "staff") return "Only owners and managers can create offers.";
 
@@ -53,7 +62,7 @@ export async function addOffer(o: OfferInput): Promise<string | null> {
   if ((o.limit_kind === "weekly" || o.limit_kind === "first") && !(o.limit_n && o.limit_n >= 1)) return "Set the limit number.";
 
   const supabase = await createClient();
-  const { error } = await supabase.from("offers").insert({
+  const row = {
     shop_id: shop.id,
     name,
     kind: o.kind,
@@ -71,8 +80,15 @@ export async function addOffer(o: OfferInput): Promise<string | null> {
     limit_kind: o.limit_kind,
     limit_n: o.limit_kind === "weekly" || o.limit_kind === "first" ? o.limit_n : null,
     require_code: o.require_code,
-  });
-  if (error) return error.message;
+  };
+  if (id) {
+    const { data, error } = await supabase.from("offers").update(row).eq("id", id).eq("shop_id", shop.id).gt("ends_at", new Date().toISOString()).select("id");
+    if (error) return error.message;
+    if (!data?.length) return "That offer already ended, so it can't be changed.";
+  } else {
+    const { error } = await supabase.from("offers").insert(row);
+    if (error) return error.message;
+  }
   revalidatePath("/business/deals");
   return null;
 }
