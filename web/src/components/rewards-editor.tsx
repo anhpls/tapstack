@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { saveProgram, type ProgramState } from "@/app/business/rewards/actions";
+import { ConvertChoice } from "@/components/convert-choice";
 
 export type ProgramValues = {
   reward: string;
@@ -30,7 +31,8 @@ const isDark = (hex: string) => {
   return 0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255) < 140;
 };
 
-export function RewardsEditor({ program, shopName, color, rhythm, canEdit }: { program: ProgramValues; shopName: string; color: string; rhythm: ShopRhythm; canEdit: boolean }) {
+export function RewardsEditor({ program, shopName, color, rhythm, canEdit, switching = false, pointsNeeded = 100 }: { program: ProgramValues; shopName: string; color: string; rhythm: ShopRhythm; canEdit: boolean; switching?: boolean; pointsNeeded?: number }) {
+  const [convert, setConvert] = useState<"keep" | "reset">("keep");
   const [state, action, saving] = useActionState<ProgramState, FormData>(saveProgram, {});
   const [reward, setReward] = useState(program.reward);
   const [needed, setNeeded] = useState(program.stamps_needed);
@@ -53,7 +55,7 @@ export function RewardsEditor({ program, shopName, color, rhythm, canEdit }: { p
   const dark = isDark(color);
   const ink = dark ? "#fff" : "#1E2B2A";
   const dirty =
-    reward !== program.reward || needed !== program.stamps_needed || perVisit !== program.max_stamps_per_visit || cooldown !== program.cooldown_minutes ||
+    switching || reward !== program.reward || needed !== program.stamps_needed || perVisit !== program.max_stamps_per_visit || cooldown !== program.cooldown_minutes ||
     cost !== (program.reward_cost?.toFixed(2) ?? "") || spend !== (program.spend_per_visit?.toFixed(2) ?? "");
 
   const stepper = (value: string, dec: () => void, inc: () => void, label: string) => (
@@ -73,36 +75,30 @@ export function RewardsEditor({ program, shopName, color, rhythm, canEdit }: { p
       <input type="hidden" name="cooldown_minutes" value={cooldown} />
       <input type="hidden" name="reward_cost" value={cost} />
       <input type="hidden" name="spend_per_visit" value={spend} />
+      <input type="hidden" name="convert" value={convert} />
 
       <div className="flex flex-wrap items-center justify-end gap-2.5">
         {state.saved && !dirty && <span className="text-[13px] font-semibold text-sage-ink">Saved. Customers see it now.</span>}
         {state.error && <span className="text-[13px] font-semibold text-rose-ink">{state.error}</span>}
         {canEdit ? (
           <button disabled={saving || !dirty} className="h-10 rounded-full bg-ink px-5 text-[13px] font-bold text-white disabled:opacity-40">
-            {saving ? "Saving…" : "Save card"}
+            {saving ? "Saving…" : switching ? "Switch to stamps" : "Save card"}
           </button>
         ) : (
           <span className="text-[13px] text-muted">Only owners and managers can change the card.</span>
         )}
       </div>
 
+      {switching && (
+        <ConvertChoice
+          value={convert}
+          onChange={setConvert}
+          example={`${Math.round(pointsNeeded * 0.6)} of ${pointsNeeded} points becomes ${Math.floor(0.6 * needed)} of ${needed} stamps.`}
+        />
+      )}
       <div className="flex flex-wrap items-start gap-4">
         <section aria-label="Card settings" className="flex min-w-[320px] flex-[3_1_520px] flex-col gap-5 rounded-2xl border border-line bg-white px-5 py-5">
           <fieldset disabled={!canEdit} className="flex flex-col gap-5">
-            <div className="flex flex-col gap-2">
-              <p className="text-xs font-bold uppercase tracking-wider text-muted">How it works</p>
-              <div className="flex flex-wrap gap-2">
-                <div className="flex flex-[1_1_200px] flex-col gap-0.5 rounded-xl border-[1.5px] border-ink bg-paper px-3.5 py-3">
-                  <span className="text-sm font-bold">Stamp card</span>
-                  <span className="text-xs text-muted">A stamp per visit. Great for coffee, boba and bakeries.</span>
-                </div>
-                <div className="flex flex-[1_1_200px] flex-col gap-0.5 rounded-xl border-[1.5px] border-dashed border-line px-3.5 py-3 opacity-70">
-                  <span className="text-sm font-bold">Points and a reward ladder</span>
-                  <span className="text-xs text-muted">Points per dollar, for restaurants. Coming soon.</span>
-                </div>
-              </div>
-            </div>
-
             <label className="flex flex-col gap-1.5">
               <span className="text-[13px] font-bold">Reward</span>
               <input value={reward} onChange={(e) => setReward(e.target.value)} maxLength={80} className="rounded-[10px] border border-line px-3 py-2.5 text-sm outline-none focus:border-ink" />

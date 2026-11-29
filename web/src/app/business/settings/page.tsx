@@ -2,12 +2,14 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { getCurrentShop, getMe, type StaffShop } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { joinLink, qrSvg } from "@/lib/join-link";
 import { ShopForm } from "@/components/shop-form";
 import { Team } from "@/components/team";
 import { NameForm } from "@/components/name-form";
 import { CopyLink } from "@/components/copy-link";
-import { PosterCard } from "@/components/poster-card";
+import { PosterArt } from "@/components/poster-art";
+import { getPosterData } from "@/lib/poster-data";
+import { posterFonts } from "@/lib/poster-fonts";
+import { STYLES, sizeOf } from "@/lib/poster";
 import { PauseToggle } from "@/components/pause-toggle";
 import { Store, Palette, Users, QrCode, Plug, TriangleAlert, UserRound, Printer, Tent, Nfc, type LucideIcon } from "lucide-react";
 
@@ -87,16 +89,12 @@ function Title({ children, sub }: { children: React.ReactNode; sub: string }) {
 }
 
 async function Kit({ shopId }: { shopId: string }) {
-  const supabase = await createClient();
-  const [url, { data: shop }, { data: program }] = await Promise.all([
-    joinLink(shopId),
-    supabase.from("shops").select("name, color_hex").eq("id", shopId).single(),
-    supabase.from("stamp_programs").select("stamps_needed").eq("shop_id", shopId).maybeSingle(),
-  ]);
-  const qr = await qrSvg(url);
+  const { design, info, joinUrl: url } = await getPosterData(shopId);
+  const { baseW, baseH } = sizeOf(design);
+  const fit = Math.min(300 / baseW, 400 / baseH);
   const items: { title: string; sub: string; icon: LucideIcon; href?: string; action: string }[] = [
-    { title: "Counter poster with QR", sub: "8.5 × 11, print at home or any print shop", icon: Printer, href: "/print/poster", action: "Open poster" },
-    { title: "Table tents", sub: "Folded cards for tables, 4 per page", icon: Tent, action: "Coming soon" },
+    { title: "Poster studio", sub: "9 styles, any size, any color, or upload your own art", icon: Printer, href: "/business/settings/poster", action: "Design poster" },
+    { title: "Table tents", sub: "Folded cards for tables, 4 per page. Cut, fold, done.", icon: Tent, href: "/print/tents", action: "Open tents" },
     { title: "NFC tap sticker", sub: "Pre-linked to your shop. Customers tap their phone to join.", icon: Nfc, action: "Coming soon" },
   ];
   return (
@@ -115,7 +113,7 @@ async function Kit({ shopId }: { shopId: string }) {
                 <span className="text-xs text-muted">{k.sub}</span>
               </span>
               {k.href ? (
-                <Link href={k.href} target="_blank" className="whitespace-nowrap rounded-full border border-[#D5D9D2] bg-white px-3 py-[7px] text-xs font-bold hover:border-ink">
+                <Link href={k.href} target={k.href.startsWith("/print") ? "_blank" : undefined} className="whitespace-nowrap rounded-full border border-[#D5D9D2] bg-white px-3 py-[7px] text-xs font-bold hover:border-ink">
                   {k.action}
                 </Link>
               ) : (
@@ -131,8 +129,16 @@ async function Kit({ shopId }: { shopId: string }) {
         </div>
       </div>
       <div className="flex flex-[0_1_300px] flex-col gap-2">
-        <span className="text-xs font-bold uppercase tracking-[0.8px] text-muted">Poster preview</span>
-        <PosterCard shopName={shop?.name ?? ""} color={shop?.color_hex ?? "#E9C9B4"} stamps={program?.stamps_needed ?? null} qr={qr} />
+        <span className="text-xs font-bold uppercase tracking-[0.8px] text-muted">Your poster · {STYLES.find((x) => x.key === design.style)?.name}</span>
+        <Link href="/business/settings/poster" className={`flex justify-center rounded-[18px] bg-[#ECEAE3] p-4 transition hover:bg-[#E4E1D8] ${posterFonts}`}>
+          <div style={{ zoom: fit }} className="shadow-[0_10px_24px_rgba(30,43,42,.16)]">
+            <PosterArt design={design} info={info} />
+          </div>
+        </Link>
+        <div className="flex gap-2">
+          <Link href="/business/settings/poster" className="flex-1 rounded-full border border-[#D5D9D2] py-2 text-center text-xs font-bold hover:border-ink">Edit</Link>
+          <Link href="/print/poster" className="flex-1 rounded-full bg-ink py-2 text-center text-xs font-bold text-white">Print</Link>
+        </div>
         <span className="text-center text-[11px] text-muted">This code is real. Scan it with your phone to try joining.</span>
       </div>
     </div>

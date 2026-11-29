@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { Download, X, Plus, Gift, Wrench } from "lucide-react";
+import { Download, X, Plus, Gift, Wrench, Cake } from "lucide-react";
+import { getShopBirthdays } from "@/lib/birthdays";
 import { getCurrentShop } from "@/lib/auth";
 import { getCustomers, getMemberDetail, type Customer, type Status } from "@/lib/customers";
 import { createClient } from "@/lib/supabase/server";
@@ -178,7 +179,7 @@ async function Customers({ searchParams }: { searchParams: PageProps<"/business/
 
       {selected && (
         <Suspense fallback={null}>
-          <Profile c={selected} needed={needed} color={look?.color_hex ?? "#E9C9B4"} tz={shop.timezone} canFix={shop.role !== "staff"} closeHref={href({ member: null })} />
+          <Profile c={selected} needed={needed} color={look?.color_hex ?? "#E9C9B4"} tz={shop.timezone} canFix={shop.role !== "staff"} closeHref={href({ member: null })} shopId={shop.id} />
         </Suspense>
       )}
     </div>
@@ -186,8 +187,10 @@ async function Customers({ searchParams }: { searchParams: PageProps<"/business/
 }
 
 // the slide-in panel for one customer
-async function Profile({ c, needed, color, tz, canFix, closeHref }: { c: Customer; needed: number; color: string; tz: string; canFix: boolean; closeHref: string }) {
-  const d = await getMemberDetail(c.membership_id, tz);
+async function Profile({ c, needed, color, tz, canFix, closeHref, shopId }: { c: Customer; needed: number; color: string; tz: string; canFix: boolean; closeHref: string; shopId: string }) {
+  const [d, birthdays] = await Promise.all([getMemberDetail(c.membership_id, tz), getShopBirthdays(shopId)]);
+  // the db only says whether it's their birthday week, never the date
+  const birthdayWeek = birthdays.thisWeek.includes(c.membership_id);
   const joined = c.joined_at ? new Date(c.joined_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: tz }) : "—";
   const toGo = needed - c.balance;
   const maxWeek = Math.max(...d.weeks, 1);
@@ -209,6 +212,12 @@ async function Profile({ c, needed, color, tz, canFix, closeHref }: { c: Custome
             <p className="flex items-center gap-2.5">
               <span className="font-mono text-xl font-semibold">{c.member_number}</span>
               <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${chipFor(c.status)}`}>{c.status}</span>
+              {birthdayWeek && (
+                <span className="flex items-center gap-1 rounded-full bg-rose-soft px-2.5 py-1 text-[11px] font-bold text-rose-ink">
+                  <Cake className="size-3" strokeWidth={2.4} aria-hidden />
+                  Birthday this week
+                </span>
+              )}
             </p>
             <p className="mt-1 text-xs text-muted">Member since {joined} · {c.joinedVia.toLowerCase()}</p>
           </div>

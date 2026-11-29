@@ -1,9 +1,16 @@
 import { Plus, Gift, Check, UserPlus } from "lucide-react";
 import type { FeedItem } from "@/lib/feed";
 import { plural } from "@/lib/format";
+import { say } from "@/lib/units";
 
 // how each kind of event looks
-export function describeFeedItem(item: FeedItem) {
+// points shops read "76 points given to" instead of stamps
+export function describeFeedItem(item: FeedItem, points = false) {
+  const d = describeRaw(item);
+  return { ...d, text: say(d.text, points), detail: say(d.detail, points) };
+}
+
+function describeRaw(item: FeedItem) {
   switch (item.kind) {
     case "stamp":
       return {

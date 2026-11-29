@@ -3,6 +3,7 @@ import { hourLabel } from "@/lib/tz";
 
 const W = 1000;
 const H = 115; // short and wide so it doesnt eat the page
+const PAD = 34; // room on both sides so the first and last hour labels stay inside the card
 
 // today's running total vs the usual range for this weekday, plus where today is headed
 export function TodayChart({ rows, now }: { rows: HourRow[]; now: number }) {
@@ -30,7 +31,7 @@ export function TodayChart({ rows, now }: { rows: HourRow[]; now: number }) {
   const ahead = typicalNow >= 1 ? (todayTotal - typicalNow) / typicalNow : null;
 
   const max = Math.max(sum("high", end), onPace, todayTotal, 1) * 1.15;
-  const x = (h: number) => ((h - start) / (end - start)) * W;
+  const x = (h: number) => PAD + ((h - start) / (end - start)) * (W - PAD * 2);
   const y = (v: number) => H - 15 - (v / max) * (H - 30);
   const line = (pts: [number, number][]) => pts.map(([a, b], i) => `${i ? "L" : "M"}${a.toFixed(1)} ${b.toFixed(1)}`).join(" ");
 
@@ -71,7 +72,7 @@ export function TodayChart({ rows, now }: { rows: HourRow[]; now: number }) {
         </div>
       </div>
 
-      <svg viewBox={`0 0 ${W} ${H + 20}`} role="img" aria-label="Running total of visits today against the usual range" className="block h-auto w-full overflow-visible">
+      <svg viewBox={`0 0 ${W} ${H + 20}`} role="img" aria-label="Running total of visits today against the usual range" className="block h-auto w-full">
         <path d={band} className="fill-sage-soft" />
         <path d={typical} fill="none" className="stroke-[#C9D6CF]" strokeWidth={2} />
         <path d={forecast} fill="none" className="stroke-sage" strokeWidth={2.5} strokeDasharray="6 7" strokeLinecap="round" />

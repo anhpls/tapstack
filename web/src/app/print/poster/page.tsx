@@ -1,43 +1,80 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { getCurrentShop } from "@/lib/auth";
-import { createClient } from "@/lib/supabase/server";
-import { joinLink, qrSvg } from "@/lib/join-link";
+import { getPosterData } from "@/lib/poster-data";
+import { posterFonts } from "@/lib/poster-fonts";
+import { SIZES, sizeOf, type SizeKey } from "@/lib/poster";
 import { PrintButton } from "@/components/print-button";
-import { PosterCard } from "@/components/poster-card";
+import { PosterArt } from "@/components/poster-art";
 
-// a letter size poster for the counter. lives outside /business so there's no sidebar
-export default function PosterPage() {
+// the saved poster at real size. ?size= prints the same design at another size
+export default function PosterPage({
+  searchParams,
+}: PageProps<"/print/poster">) {
   return (
     <Suspense fallback={null}>
-      <Poster />
+      <Poster searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function Poster() {
+async function Poster({
+  searchParams,
+}: {
+  searchParams: PageProps<"/print/poster">["searchParams"];
+}) {
+  const sp = await searchParams;
   const current = await getCurrentShop();
-  const supabase = await createClient();
-  const [{ data: shop }, { data: program }] = await Promise.all([
-    supabase.from("shops").select("name, color_hex").eq("id", current.id).single(),
-    supabase.from("stamp_programs").select("stamps_needed").eq("shop_id", current.id).maybeSingle(),
-  ]);
-  const qr = await qrSvg(await joinLink(current.id));
+  const { design: saved, info } = await getPosterData(current.id);
+  const override =
+    typeof sp.size === "string" &&
+    SIZES.some((s) => s.key === sp.size && s.key !== "custom")
+      ? (sp.size as SizeKey)
+      : null;
+  const design = override ? { ...saved, size: override } : saved;
+  const { w, h, baseW, label } = sizeOf(design);
+  // css px are 96 per inch, the art is drawn at baseW wide
+  const zoom = (w * 96) / baseW;
 
   return (
-    <main className="flex min-h-screen flex-col items-center gap-6 bg-paper py-10 print:block print:min-h-0 print:bg-white print:p-0">
-      {/* no browser margins, headers or footers, exactly one letter page */}
+    <main
+      className={`flex min-h-screen flex-col items-center gap-4 bg-paper py-10 print:block print:min-h-0 print:bg-white print:p-0 ${posterFonts}`}
+    >
       <style>{`
-        @page { size: letter; margin: 0; }
+        @page { size: ${w}in ${h}in; margin: 0; }
         @media print {
-          html, body { margin: 0; padding: 0; height: 11in; overflow: hidden; }
+          html, body { margin: 0; padding: 0; width: ${w}in; height: ${h}in; overflow: hidden; }
           * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         }
       `}</style>
-      <PrintButton />
-      <p className="text-xs text-muted print:hidden">In the print window, set paper to Letter and scale to 100%.</p>
-      <article className="h-[11in] w-[8.5in] overflow-hidden shadow-lg print:h-[10.95in] print:shadow-none">
-        <PosterCard shopName={shop?.name ?? current.name} color={shop?.color_hex ?? "#E9C9B4"} stamps={program?.stamps_needed ?? null} qr={qr} print />
-      </article>
+      <nav aria-label="Back" className="flex items-center gap-2 print:hidden">
+        <Link
+          href="/business/settings?section=kit"
+          className="rounded-full px-3 py-2 text-sm font-semibold text-muted hover:bg-hover hover:text-ink"
+        >
+          ← Back
+        </Link>
+        <Link
+          href="/business/settings/poster"
+          className="rounded-full px-3 py-2 text-sm font-semibold text-muted hover:bg-hover hover:text-ink"
+        >
+          Edit in poster studio
+        </Link>
+        <PrintButton />
+      </nav>
+      <p className="max-w-md text-center text-xs text-muted print:hidden">
+        {label}. In the print window pick this paper size and scale 100%, or
+        choose “Save as PDF” to send it to a print shop.
+      </p>
+      {/* on screen it's shrunk to fit, on paper it's exact */}
+      <div
+        className="origin-top scale-[var(--fit)] print:scale-100"
+        style={{ ["--fit" as string]: String(Math.min(1, 800 / (h * 96))) }}
+      >
+        <div style={{ zoom }} className="shadow-lg print:shadow-none">
+          <PosterArt design={design} info={info} />
+        </div>
+      </div>
     </main>
   );
 }

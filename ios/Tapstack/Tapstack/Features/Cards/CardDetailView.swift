@@ -101,6 +101,12 @@ struct CardDetailView: View {
                     .frame(maxWidth: .infinity)
                     .background(.white, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                     
+                    // asks once, only on real tapstack cards, until they add it or tap ×
+                    BirthdayPrompt()
+
+                    // coupons from the shop: buy 1 get 1, % off and so on
+                    OffersSection(membershipID: card.id, shopName: card.shopName)
+
                     if card.stamps >= card.stampsNeeded {
                         Button {
                             showingRedeem = true
@@ -121,7 +127,10 @@ struct CardDetailView: View {
                         } else {
                             ForEach(history) { row in
                                 PlaceholderRow(icon: row.icon,
-                                               title: row.title,
+                                               // points shops: "+76 points", not stamps
+                                               title: card.usesPoints
+                                                   ? row.title.replacingOccurrences(of: "stamps", with: "points").replacingOccurrences(of: "stamp", with: "point")
+                                                   : row.title,
                                                detail: row.happened_at.formatted(date: .abbreviated, time: .shortened))
                             }
                         }

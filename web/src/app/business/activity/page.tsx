@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
+import { getProgramKind } from "@/lib/program";
 import { getCurrentShop } from "@/lib/auth";
 import { getFeed, type FeedItem } from "@/lib/feed";
 import { describeFeedItem } from "@/lib/describe-feed";
@@ -36,6 +37,7 @@ async function Activity({ searchParams }: { searchParams: PageProps<"/business/a
   const days = RANGE_STEPS.includes(askedDays) ? askedDays : 7;
 
   const shop = await getCurrentShop();
+  const { points } = await getProgramKind(shop.id);
   const items = await getFeed(shop.id, { limit: 1000, days });
   const tz = shop.timezone;
   // yyyy-mm-dd and clock time for an event, in the shop's timezone
@@ -102,7 +104,7 @@ async function Activity({ searchParams }: { searchParams: PageProps<"/business/a
 
       <section aria-label="Today so far" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {glance.map((g) => {
-          const d = describeFeedItem({ kind: g.kind } as FeedItem);
+          const d = describeFeedItem({ kind: g.kind } as FeedItem, points);
           const Icon = d.icon;
           return (
             <div key={g.kind} className="flex items-center gap-3 rounded-[14px] border border-line bg-white px-4 py-3.5">
@@ -150,7 +152,7 @@ async function Activity({ searchParams }: { searchParams: PageProps<"/business/a
               </div>
               <ul>
                 {g.rows.map((item) => {
-                  const d = describeFeedItem(item);
+                  const d = describeFeedItem(item, points);
                   const Icon = d.icon;
                   return (
                     <li key={item.id} className="flex animate-rise items-center gap-3.5 border-t border-line-soft px-6 py-3 hover:bg-[#F9F8F5]">

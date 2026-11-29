@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import type { DealResult } from "@/lib/analytics";
 import { pctChange, signed } from "@/lib/format";
+import { say } from "@/lib/units";
 
 type SortKey = "lift" | "newm" | "value";
 const SORTS: { key: SortKey; label: string }[] = [
@@ -13,7 +14,7 @@ const SORTS: { key: SortKey; label: string }[] = [
 ];
 
 const day = (iso: string, tz: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: tz });
-const when = (d: DealResult, tz: string) => `${day(d.starts_at, tz)}–${day(d.ends_at, tz)} · ${d.multiplier}x stamps`;
+const when = (d: DealResult, tz: string, points: boolean) => say(`${day(d.starts_at, tz)}–${day(d.ends_at, tz)} · ${d.multiplier}x stamps`, points);
 
 // deals with nothing to compare against sink to the bottom
 const sorters: Record<SortKey, (a: DealResult, b: DealResult) => number> = {
@@ -23,19 +24,23 @@ const sorters: Record<SortKey, (a: DealResult, b: DealResult) => number> = {
 };
 
 // one line takeaway for whichever sort is picked
-function takeaway(top: DealResult | undefined, key: SortKey) {
+function takeaway(top: DealResult | undefined, key: SortKey, points: boolean) {
+  const per = points ? 100 : 10;
   if (!top) return "";
   if (key === "newm") return `${top.name} is your best recruiter: ${top.new_members} new members while it ran.`;
   if (key === "value")
     return top.perTen === null
-      ? `${top.name} hasn't given out bonus stamps yet.`
-      : `${top.name} gave the most back: ${top.perTen.toFixed(1)} extra visits for every 10 bonus stamps.`;
+      ? say(`${top.name} hasn't given out bonus stamps yet.`, points)
+      : say(`${top.name} gave the most back: ${(top.perTen * (per / 10)).toFixed(1)} extra visits for every ${per} bonus stamps.`, points);
   return top.lift === null
     ? `${top.name} is too new to compare yet.`
     : `${top.name} brought ${top.extra >= 0 ? `${top.extra} extra` : `${-top.extra} fewer`} visits, ${pctChange(top.lift)} vs normal.`;
 }
 
-export function DealBoard({ deals, compact, tz }: { deals: DealResult[]; compact?: boolean; tz: string }) {
+export function DealBoard({ deals, compact, tz, points = false }: { deals: DealResult[]; compact?: boolean; tz: string; points?: boolean }) {
+  // points shops give out hundreds of bonus points, so compare per 100 instead of per 10
+  const per = points ? 100 : 10;
+  const w = (text: string) => say(text, points);
   const [sort, setSort] = useState<SortKey>("lift");
   const ranked = deals.slice().sort(sorters[sort]);
   const shown = compact ? ranked.slice(0, 3) : ranked;
@@ -77,7 +82,7 @@ export function DealBoard({ deals, compact, tz }: { deals: DealResult[]; compact
               <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-extrabold ${i === 0 ? "bg-ink text-white" : "bg-[#F1F4F1] text-ink-soft"}`}>{i + 1}</span>
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-bold">{d.name} {d.live && <span className="ml-1 rounded-full bg-sage-soft px-2 py-0.5 text-[11px] text-sage-ink">Live</span>}</p>
-                <p className="text-xs text-muted">{when(d, tz)}</p>
+                <p className="text-xs text-muted">{when(d, tz, points)}</p>
               </div>
               <span className={`text-sm font-bold tabular-nums ${d.lift !== null && d.lift < 0 ? "text-rose-ink" : "text-sage-ink"}`}>
                 {d.lift === null ? "Too new" : pctChange(d.lift)}
@@ -94,8 +99,8 @@ export function DealBoard({ deals, compact, tz }: { deals: DealResult[]; compact
                 <th className="px-3 py-2.5 font-bold">Lift vs normal</th>
                 <th className="px-3 py-2.5 text-right font-bold">Extra visits</th>
                 <th className="px-3 py-2.5 text-right font-bold">New members</th>
-                <th className="px-3 py-2.5 text-right font-bold">Bonus stamps</th>
-                <th className="py-2.5 pl-3 text-right font-bold">Visits per 10 bonus stamps</th>
+                <th className="px-3 py-2.5 text-right font-bold">{w("Bonus stamps")}</th>
+                <th className="py-2.5 pl-3 text-right font-bold">{w(`Visits per ${per} bonus stamps`)}</th>
               </tr>
             </thead>
             <tbody>
@@ -108,7 +113,7 @@ export function DealBoard({ deals, compact, tz }: { deals: DealResult[]; compact
                         <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[13px] font-extrabold ${i === 0 ? "bg-ink text-white" : "bg-[#F1F4F1] text-ink-soft"}`}>{i + 1}</span>
                         <div>
                           <p className="font-bold">{d.name} <span className="text-rose-ink">{d.multiplier}x</span>{d.live && <span className="ml-2 rounded-full bg-sage-soft px-2 py-0.5 text-[11px] text-sage-ink">Live</span>}</p>
-                          <p className="text-xs text-muted">{when(d, tz)}</p>
+                          <p className="text-xs text-muted">{when(d, tz, points)}</p>
                         </div>
                       </div>
                     </td>
@@ -123,7 +128,7 @@ export function DealBoard({ deals, compact, tz }: { deals: DealResult[]; compact
                     <td className="px-3 py-3.5 text-right font-bold tabular-nums">{signed(d.extra)}</td>
                     <td className="px-3 py-3.5 text-right tabular-nums">{d.new_members}</td>
                     <td className="px-3 py-3.5 text-right tabular-nums text-ink-soft">{d.bonus_stamps}</td>
-                    <td className="py-3.5 pl-3 text-right font-bold tabular-nums">{d.perTen === null ? "—" : d.perTen.toFixed(1)}</td>
+                    <td className="py-3.5 pl-3 text-right font-bold tabular-nums">{d.perTen === null ? "—" : (d.perTen * (per / 10)).toFixed(1)}</td>
                   </tr>
                 );
               })}
@@ -133,7 +138,7 @@ export function DealBoard({ deals, compact, tz }: { deals: DealResult[]; compact
       )}
 
       {deals.length > 0 && (
-        <p className="rounded-xl bg-sage-soft px-4 py-3 text-sm font-semibold text-sage-ink">{takeaway(ranked[0], sort)}</p>
+        <p className="rounded-xl bg-sage-soft px-4 py-3 text-sm font-semibold text-sage-ink">{takeaway(ranked[0], sort, points)}</p>
       )}
 
       {compact && deals.length > 0 && (

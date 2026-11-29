@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { getCurrentShop } from "@/lib/auth";
+import { getProgramKind } from "@/lib/program";
+import { getShopBirthdays } from "@/lib/birthdays";
 import { getCustomers, type Status } from "@/lib/customers";
 import { getDayEvents, getDeals, getDrift, getInsights, type DealResult, type InsightsData } from "@/lib/analytics";
 import { hourLabel, hourShort, shopClock } from "@/lib/tz";
@@ -36,12 +38,14 @@ async function Insights({ searchParams }: { searchParams: PageProps<"/business/i
   // yesterday in the shop's timezone (noon avoids daylight saving edge cases)
   const yesterday = shopClock(new Date(new Date(`${clock.date}T12:00:00Z`).getTime() - 86400000), tz).date;
 
-  const [data, deals, drift, { customers }, events] = await Promise.all([
+  const [data, deals, drift, { customers }, events, kind, bdays] = await Promise.all([
     getInsights(shop.id, tz),
     getDeals(shop.id),
     getDrift(shop.id),
     getCustomers(shop.id),
     getDayEvents(shop.id, replayToday ? clock.date : yesterday, tz),
+    getProgramKind(shop.id),
+    getShopBirthdays(shop.id),
   ]);
 
   return (
@@ -60,8 +64,8 @@ async function Insights({ searchParams }: { searchParams: PageProps<"/business/i
         </nav>
       </header>
 
-      <DealSimulator inputs={simInputs(data, deals)} />
-      <DealBoard deals={deals} tz={tz} />
+      <DealSimulator inputs={{ ...simInputs(data, deals), stampsPerVisit: kind.perVisit, points: kind.points, avgBill: kind.bill, drifting: drift.length, birthdaysSaved: bdays.saved, members: bdays.members }} />
+      <DealBoard deals={deals} tz={tz} points={kind.points} />
 
       <div id="people" className="grid items-start gap-4 lg:grid-cols-[3fr_2fr]">
         <Groups customers={customers} />
@@ -105,9 +109,11 @@ async function Insights({ searchParams }: { searchParams: PageProps<"/business/i
 }
 
 // numbers the "what if" planner starts from
-function simInputs(data: InsightsData, deals: DealResult[]): SimInputs {
+function simInputs(data: InsightsData, deals: DealResult[]): Omit<SimInputs, "avgBill" | "drifting" | "birthdaysSaved" | "members"> {
   const sum = (f: (h: InsightsData["heat"][number]) => boolean) => data.heat.filter(f).reduce((a, h) => a + h.n, 0);
   const weeks = 30 / 7; // heat covers the last 30 days
+  // real visits only. a new shop with no history just sees small numbers
+  const thin = sum(() => true) < 20;
   const baseline = {
     quiet: sum((h) => (h.dow === 2 || h.dow === 3) && h.hour >= 14 && h.hour < 17) / (weeks * 2),
     weekend: sum((h) => h.dow >= 6) / (weeks * 2),
@@ -127,7 +133,7 @@ function simInputs(data: InsightsData, deals: DealResult[]): SimInputs {
   }
   const extraTotal = deals.reduce((a, d) => a + Math.max(d.extra, 0), 0);
   const newTotal = deals.reduce((a, d) => a + d.new_members, 0);
-  return { baseline, liftByMult, fromHistory, newPerExtra: extraTotal > 3 ? newTotal / extraTotal : 0.25, stampsPerVisit: 1.2 };
+  return { baseline, thin, liftByMult, fromHistory, newPerExtra: extraTotal > 3 ? newTotal / extraTotal : 0.25, stampsPerVisit: 1.2 };
 }
 
 const groupColor: Record<Status, string> = {

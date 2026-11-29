@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 
 export type DealState = { error?: string; saved?: boolean };
 
-const AUDIENCES = ["everyone", "new", "drifting"] as const;
+const AUDIENCES = ["everyone", "new", "drifting", "birthday"] as const;
 
 export async function addDeal(_prev: DealState, form: FormData): Promise<DealState> {
   const shop = await getCurrentShop();

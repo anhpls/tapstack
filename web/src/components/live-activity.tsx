@@ -5,7 +5,7 @@ import { useNow } from "@/lib/use-now";
 import type { FeedItem } from "@/lib/feed";
 import { describeFeedItem as describe } from "@/lib/describe-feed";
 
-export function LiveActivity({ items, seeAll }: { items: FeedItem[]; seeAll?: string }) {
+export function LiveActivity({ items, seeAll, points = false }: { items: FeedItem[]; seeAll?: string; points?: boolean }) {
   const now = useNow();
 
   // "just now", "12s ago", "3 min ago"...
@@ -33,7 +33,7 @@ export function LiveActivity({ items, seeAll }: { items: FeedItem[]; seeAll?: st
             Live
           </span>
         </div>
-        <p className="text-[13px] text-muted">Updates the moment your counter stamps, redeems or someone joins</p>
+        <p className="text-[13px] text-muted">{points ? "Updates the moment your counter gives points, redeems or someone joins" : "Updates the moment your counter stamps, redeems or someone joins"}</p>
       </div>
 
       {items.length === 0 ? (
@@ -43,7 +43,7 @@ export function LiveActivity({ items, seeAll }: { items: FeedItem[]; seeAll?: st
       ) : (
         <ul>
           {items.map((item) => {
-            const d = describe(item);
+            const d = describe(item, points);
             const Icon = d.icon;
             return (
               // new ids mount fresh, so only brand new rows play the rise animation

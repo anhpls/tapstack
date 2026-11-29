@@ -15,7 +15,7 @@ type Shop = {
   timezone: string;
 };
 
-// a handful of starting colors so nobody has to fight the color picker
+// a handful of starting colors 
 const SWATCHES = ["#E9C9B4", "#F3E9D8", "#C9D6CF", "#E3EAF0", "#7E97A8", "#2B3A37", "#9A4A38", "#5E7F6E"];
 
 

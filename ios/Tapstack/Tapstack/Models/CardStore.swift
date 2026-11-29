@@ -25,10 +25,12 @@ struct MembershipRow: Decodable {
         let category: String
         let color_hex: String
         let stamp_programs: [ProgramEmbed]
+        let reward_levels: [RewardLevel]? // only points shops have these
     }
     struct ProgramEmbed: Decodable {
         let stamps_needed: Int
         let reward: String
+        let earn_type: String? // "visit" = stamps, "spend" = points
     }
  
 
@@ -50,6 +52,8 @@ struct MembershipRow: Decodable {
                     backImageURL: backImageURL,
                     imageAspect: card_image_aspect.map { CGFloat($0) },
                     backImageAspect: card_image_aspect.map { CGFloat($0) }, // only one aspect is saved, front and back match
+            usesPoints: program.earn_type == "spend",
+            levels: (shops.reward_levels ?? []).sorted { $0.points < $1.points }
         )
     }
 }
@@ -92,7 +96,7 @@ final class CardStore {
             let userID = try await supabase.auth.session.user.id
             let rows: [MembershipRow] = try await supabase
                 .from("memberships")
-                .select("id, member_number, card_image_path, card_back_image_path, card_image_aspect, shops(id, name, category, color_hex, stamp_programs(stamps_needed, reward)), balance")
+                .select("id, member_number, card_image_path, card_back_image_path, card_image_aspect, shops(id, name, category, color_hex, stamp_programs(stamps_needed, reward, earn_type), reward_levels(points, name)), balance")
                 .eq("user_id", value: userID.uuidString)
                 .is("hidden_at", value: nil)
                 .order("created_at")

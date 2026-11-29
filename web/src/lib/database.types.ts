@@ -14,6 +14,27 @@ export type Database = {
   }
   public: {
     Tables: {
+      birthdays: {
+        Row: {
+          day: number
+          month: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          day: number
+          month: number
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          day?: number
+          month?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       member_profiles: {
         Row: {
           membership_id: string
@@ -93,6 +114,167 @@ export type Database = {
           },
         ]
       }
+      offer_requests: {
+        Row: {
+          code: string
+          created_at: string
+          expires_at: string
+          id: string
+          membership_id: string
+          offer_id: string
+          status: string
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          expires_at?: string
+          id?: string
+          membership_id: string
+          offer_id: string
+          status?: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          expires_at?: string
+          id?: string
+          membership_id?: string
+          offer_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "offer_requests_membership_id_fkey"
+            columns: ["membership_id"]
+            isOneToOne: false
+            referencedRelation: "memberships"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "offer_requests_offer_id_fkey"
+            columns: ["offer_id"]
+            isOneToOne: false
+            referencedRelation: "offers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      offer_uses: {
+        Row: {
+          bill: number | null
+          created_at: string
+          id: string
+          membership_id: string
+          offer_id: string
+          used_by: string | null
+        }
+        Insert: {
+          bill?: number | null
+          created_at?: string
+          id?: string
+          membership_id: string
+          offer_id: string
+          used_by?: string | null
+        }
+        Update: {
+          bill?: number | null
+          created_at?: string
+          id?: string
+          membership_id?: string
+          offer_id?: string
+          used_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "offer_uses_membership_id_fkey"
+            columns: ["membership_id"]
+            isOneToOne: false
+            referencedRelation: "memberships"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "offer_uses_offer_id_fkey"
+            columns: ["offer_id"]
+            isOneToOne: false
+            referencedRelation: "offers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      offers: {
+        Row: {
+          audience: string
+          cost_per_use: number | null
+          created_at: string
+          days_of_week: number[] | null
+          end_time: string | null
+          ends_at: string
+          free_item: string | null
+          id: string
+          item: string | null
+          kind: string
+          limit_kind: string
+          limit_n: number | null
+          min_spend: number | null
+          name: string
+          require_code: boolean
+          shop_id: string
+          start_time: string | null
+          starts_at: string
+          value: number | null
+        }
+        Insert: {
+          audience?: string
+          cost_per_use?: number | null
+          created_at?: string
+          days_of_week?: number[] | null
+          end_time?: string | null
+          ends_at: string
+          free_item?: string | null
+          id?: string
+          item?: string | null
+          kind: string
+          limit_kind?: string
+          limit_n?: number | null
+          min_spend?: number | null
+          name: string
+          require_code?: boolean
+          shop_id: string
+          start_time?: string | null
+          starts_at: string
+          value?: number | null
+        }
+        Update: {
+          audience?: string
+          cost_per_use?: number | null
+          created_at?: string
+          days_of_week?: number[] | null
+          end_time?: string | null
+          ends_at?: string
+          free_item?: string | null
+          id?: string
+          item?: string | null
+          kind?: string
+          limit_kind?: string
+          limit_n?: number | null
+          min_spend?: number | null
+          name?: string
+          require_code?: boolean
+          shop_id?: string
+          start_time?: string | null
+          starts_at?: string
+          value?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "offers_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       personal_cards: {
         Row: {
           category: string
@@ -138,6 +320,71 @@ export type Database = {
         }
         Relationships: []
       }
+      poster_designs: {
+        Row: {
+          color: string | null
+          cta: string | null
+          font: string
+          headline: string | null
+          height_in: number | null
+          qr_frame: number
+          qr_size: number
+          qr_spot: number
+          scheme: string
+          shop_id: string
+          size: string
+          style: string
+          updated_at: string
+          upload_aspect: number | null
+          upload_path: string | null
+          width_in: number | null
+        }
+        Insert: {
+          color?: string | null
+          cta?: string | null
+          font?: string
+          headline?: string | null
+          height_in?: number | null
+          qr_frame?: number
+          qr_size?: number
+          qr_spot?: number
+          scheme?: string
+          shop_id: string
+          size?: string
+          style?: string
+          updated_at?: string
+          upload_aspect?: number | null
+          upload_path?: string | null
+          width_in?: number | null
+        }
+        Update: {
+          color?: string | null
+          cta?: string | null
+          font?: string
+          headline?: string | null
+          height_in?: number | null
+          qr_frame?: number
+          qr_size?: number
+          qr_spot?: number
+          scheme?: string
+          shop_id?: string
+          size?: string
+          style?: string
+          updated_at?: string
+          upload_aspect?: number | null
+          upload_path?: string | null
+          width_in?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "poster_designs_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: true
+            referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           display_name: string | null
@@ -155,6 +402,45 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      receipts: {
+        Row: {
+          bill: number | null
+          created_at: string
+          membership_id: string | null
+          receipt_key: string
+          shop_id: string
+        }
+        Insert: {
+          bill?: number | null
+          created_at?: string
+          membership_id?: string | null
+          receipt_key: string
+          shop_id: string
+        }
+        Update: {
+          bill?: number | null
+          created_at?: string
+          membership_id?: string | null
+          receipt_key?: string
+          shop_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "receipts_membership_id_fkey"
+            columns: ["membership_id"]
+            isOneToOne: false
+            referencedRelation: "memberships"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "receipts_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       redemption_requests: {
         Row: {
@@ -195,6 +481,7 @@ export type Database = {
         Row: {
           created_at: string | null
           id: string
+          level_id: string | null
           membership_id: string
           redeemed_by: string | null
           reward: string
@@ -203,6 +490,7 @@ export type Database = {
         Insert: {
           created_at?: string | null
           id?: string
+          level_id?: string | null
           membership_id: string
           redeemed_by?: string | null
           reward: string
@@ -211,6 +499,7 @@ export type Database = {
         Update: {
           created_at?: string | null
           id?: string
+          level_id?: string | null
           membership_id?: string
           redeemed_by?: string | null
           reward?: string
@@ -218,10 +507,52 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: "redemptions_level_id_fkey"
+            columns: ["level_id"]
+            isOneToOne: false
+            referencedRelation: "reward_levels"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "redemptions_membership_id_fkey"
             columns: ["membership_id"]
             isOneToOne: false
             referencedRelation: "memberships"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      reward_levels: {
+        Row: {
+          cost: number | null
+          created_at: string
+          id: string
+          name: string
+          points: number
+          shop_id: string
+        }
+        Insert: {
+          cost?: number | null
+          created_at?: string
+          id?: string
+          name: string
+          points: number
+          shop_id: string
+        }
+        Update: {
+          cost?: number | null
+          created_at?: string
+          id?: string
+          name?: string
+          points?: number
+          shop_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reward_levels_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "shops"
             referencedColumns: ["id"]
           },
         ]
@@ -329,8 +660,12 @@ export type Database = {
       stamp_programs: {
         Row: {
           cooldown_minutes: number
+          earn_type: string
           id: string
           max_stamps_per_visit: number
+          min_spend: number
+          points_expire_months: number | null
+          points_per_dollar: number
           reward: string
           reward_cost: number | null
           shop_id: string
@@ -339,8 +674,12 @@ export type Database = {
         }
         Insert: {
           cooldown_minutes?: number
+          earn_type?: string
           id?: string
           max_stamps_per_visit?: number
+          min_spend?: number
+          points_expire_months?: number | null
+          points_per_dollar?: number
           reward: string
           reward_cost?: number | null
           shop_id: string
@@ -349,8 +688,12 @@ export type Database = {
         }
         Update: {
           cooldown_minutes?: number
+          earn_type?: string
           id?: string
           max_stamps_per_visit?: number
+          min_spend?: number
+          points_expire_months?: number | null
+          points_per_dollar?: number
           reward?: string
           reward_cost?: number | null
           shop_id?: string
@@ -417,6 +760,7 @@ export type Database = {
       stamps: {
         Row: {
           amount: number
+          bill: number | null
           created_at: string | null
           given_by: string | null
           id: string
@@ -426,6 +770,7 @@ export type Database = {
         }
         Insert: {
           amount?: number
+          bill?: number | null
           created_at?: string | null
           given_by?: string | null
           id?: string
@@ -435,6 +780,7 @@ export type Database = {
         }
         Update: {
           amount?: number
+          bill?: number | null
           created_at?: string | null
           given_by?: string | null
           id?: string
@@ -526,20 +872,60 @@ export type Database = {
           note: string
         }[]
       }
+      card_offers: {
+        Args: { p_member_number: string; p_shop_id: string }
+        Returns: {
+          free_item: string
+          id: string
+          item: string
+          kind: string
+          min_spend: number
+          name: string
+          pending_code: string
+          require_code: boolean
+          value: number
+        }[]
+      }
       claim_invites: { Args: never; Returns: number }
       complete_transfer: {
         Args: { p_code: string; p_confirmed: number; p_shop_id: string }
+        Returns: number
+      }
+      convert_balances: {
+        Args: {
+          p_from_needed: number
+          p_mode: string
+          p_shop_id: string
+          p_to_needed: number
+        }
         Returns: number
       }
       counter_card: {
         Args: { p_member_number: string; p_shop_id: string }
         Returns: {
           balance: number
+          earn_type: string
           max_per_visit: number
           member_number: string
+          membership_id: string
+          min_spend: number
+          multiplier: number
+          note: string
           pending_code: string
+          points_per_dollar: number
           reward: string
           stamps_needed: number
+        }[]
+      }
+      counter_waiting: {
+        Args: { p_shop_id: string }
+        Returns: {
+          created_at: string
+          detail: number
+          expires_at: string
+          kind: string
+          member_number: string
+          ref: string
         }[]
       }
       day_events: {
@@ -574,11 +960,23 @@ export type Database = {
           visits: number
         }[]
       }
+      give_points: {
+        Args: {
+          p_bill: number
+          p_member_number: string
+          p_receipt_key?: string
+        }
+        Returns: number
+      }
       give_stamps: {
         Args: { p_count?: number; p_member_number: string }
         Returns: number
       }
       hide_membership: { Args: { p_membership_id: string }; Returns: undefined }
+      in_birthday_week: {
+        Args: { p_days?: number; p_tz: string; p_user_id: string }
+        Returns: boolean
+      }
       invite_member: {
         Args: {
           p_email: string
@@ -598,6 +996,49 @@ export type Database = {
         Args: { p_membership_id: string; p_tz?: string }
         Returns: Json
       }
+      my_offers: {
+        Args: { p_membership_id: string }
+        Returns: {
+          days_of_week: number[]
+          end_time: string
+          ends_at: string
+          free_item: string
+          id: string
+          item: string
+          kind: string
+          limit_kind: string
+          limit_n: number
+          min_spend: number
+          name: string
+          require_code: boolean
+          start_time: string
+          value: number
+        }[]
+      }
+      offer_ok: {
+        Args: {
+          p_card: Database["public"]["Tables"]["memberships"]["Row"]
+          p_offer: Database["public"]["Tables"]["offers"]["Row"]
+        }
+        Returns: boolean
+      }
+      offer_results: {
+        Args: { p_shop_id: string }
+        Returns: {
+          came_back: number
+          ends_at: string
+          est_cost: number
+          expected: number
+          id: string
+          kind: string
+          name: string
+          new_members: number
+          people: number
+          starts_at: string
+          uses: number
+          visits: number
+        }[]
+      }
       overview_stats: {
         Args: { p_days?: number; p_shop_id: string }
         Returns: {
@@ -613,10 +1054,18 @@ export type Database = {
         Args: { p_card: Database["public"]["Tables"]["memberships"]["Row"] }
         Returns: number
       }
+      redeem_level: {
+        Args: { p_level_id: string; p_member_number: string }
+        Returns: number
+      }
       redeem_reward: { Args: { p_member_number: string }; Returns: number }
       remove_member: {
         Args: { p_shop_id: string; p_user_id: string }
         Returns: undefined
+      }
+      request_offer: {
+        Args: { p_membership_id: string; p_offer_id: string }
+        Returns: string
       }
       request_redemption: {
         Args: { p_membership_id: string }
@@ -651,6 +1100,7 @@ export type Database = {
           repeat_count: number
         }[]
       }
+      shop_birthdays: { Args: { p_shop_id: string }; Returns: Json }
       shop_customers: {
         Args: { p_shop_id: string }
         Returns: {
@@ -703,6 +1153,16 @@ export type Database = {
           today: number
           typical: number
         }[]
+      }
+      undo_last: { Args: { p_member_number: string }; Returns: number }
+      use_offer: {
+        Args: {
+          p_bill?: number
+          p_code?: string
+          p_member_number: string
+          p_offer_id: string
+        }
+        Returns: string
       }
     }
     Enums: {

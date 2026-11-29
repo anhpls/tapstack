@@ -14,6 +14,8 @@ struct ContentView: View {
     @State private var showingAddOwn = false
     @State private var roles: [ShopRole] = []
     @State private var businessShop: ShopRole?
+    @State private var showingBirthday = false
+    @State private var birthday = BirthdayStore.shared
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
@@ -38,6 +40,10 @@ struct ContentView: View {
                                         businessShop = role
                                     }
                                 }
+                                Button(birthday.birthday.map { "Birthday: \($0.label)" } ?? "Add your birthday",
+                                       systemImage: "birthday.cake") {
+                                    showingBirthday = true
+                                }
                                 Button("Sign out", role: .destructive) {
                                     Task { try? await supabase.auth.signOut() }
                                 }
@@ -57,6 +63,7 @@ struct ContentView: View {
                     .task {
                         await store.load()
                         await store.startLive()   // live stamps + rewards from the counter
+                        await birthday.load()
                         roles = (try? await supabase
                             .from("shop_members")
                             .select("shop_id, role, shops(name)")
@@ -72,6 +79,9 @@ struct ContentView: View {
                     }
                     .sheet(isPresented: $showingAddOwn) {
                         AddPersonalCardView(store: store)
+                    }
+                    .sheet(isPresented: $showingBirthday) {
+                        BirthdaySheet()
                     }
                     .environment(store)
             }

@@ -38,6 +38,14 @@ struct LoyaltyCard: Identifiable {
     var backImageAspect: CGFloat? = nil
     var imagePath: String? = nil
     var backImagePath: String? = nil
+    var usesPoints = false // points shop: stamps = points, stampsNeeded = points for the first reward
+    var levels: [RewardLevel] = [] // points shops: the reward ladder, cheapest first
+}
+
+// one rung of a points shop's reward ladder
+struct RewardLevel: Decodable, Hashable {
+    let points: Int
+    let name: String
 }
 
 extension LoyaltyCard {

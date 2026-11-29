@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { Plus } from "lucide-react";
+import { getProgramKind } from "@/lib/program";
 import { getCurrentShop } from "@/lib/auth";
 import { getOverviewStats, RANGES, type Range } from "@/lib/stats";
 import { getAttention } from "@/lib/attention";
@@ -77,13 +78,14 @@ async function Overview({
 
   const shop = await getCurrentShop();
   // everything at once, none of these depend on each other
-  const [s, attention, feed, hours, deals, drift] = await Promise.all([
+  const [s, attention, feed, hours, deals, drift, kind] = await Promise.all([
     getOverviewStats(shop.id, days),
     getAttention(shop.id),
     getFeed(shop.id, { limit: 5 }), // just a peek, the activity page has the rest
     getTodayVsTypical(shop.id, shop.timezone),
     getDeals(shop.id),
     getDrift(shop.id),
+    getProgramKind(shop.id),
   ]);
 
   const kpis: Kpi[] = [
@@ -190,12 +192,12 @@ async function Overview({
         ))}
       </section>
 
-      <LiveActivity items={feed} seeAll="/business/activity" />
+      <LiveActivity items={feed} seeAll="/business/activity" points={kind.points} />
 
       <AskShop />
 
       <div className="grid items-start gap-4 lg:grid-cols-[3fr_2fr]">
-        <DealBoard deals={deals} compact tz={shop.timezone} />
+        <DealBoard deals={deals} compact tz={shop.timezone} points={kind.points} />
         <DriftList items={drift} limit={3} seeAll="/business/insights#drift" />
       </div>
     </div>

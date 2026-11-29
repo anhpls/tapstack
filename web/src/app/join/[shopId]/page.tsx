@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Image from "next/image";
 import { createClient } from "@/lib/supabase/server";
+import { BirthdayForm } from "@/components/birthday-form";
 
 // the qr poster at the counter points here. the proxy sends signed out people
 // through login first and brings them back
@@ -32,11 +33,11 @@ async function Join({ params }: { params: PageProps<"/join/[shopId]">["params"] 
     );
   }
 
-  const { data: card } = await supabase
-    .from("memberships")
-    .select("member_number, shops(name, color_hex)")
-    .eq("shop_id", shopId)
-    .maybeSingle();
+  const [{ data: card }, { data: bday }] = await Promise.all([
+    supabase.from("memberships").select("member_number, shops(name, color_hex)").eq("shop_id", shopId).maybeSingle(),
+    // rls only shows your own row
+    supabase.from("birthdays").select("month").maybeSingle(),
+  ]);
   const shop = card?.shops;
 
   return (
@@ -52,6 +53,7 @@ async function Join({ params }: { params: PageProps<"/join/[shopId]">["params"] 
       <p className="mt-2 text-sm text-[#6E7772]">
         Your card is waiting in the Tapstack app. Show it at the counter to collect stamps.
       </p>
+      <BirthdayForm hasOne={!!bday} />
     </>
   );
 }

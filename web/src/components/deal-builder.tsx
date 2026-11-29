@@ -1,5 +1,6 @@
 "use client";
 
+import { say } from "@/lib/units";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { X, Tag, Sun, Clock, CloudRain, UserPlus, Undo2, Cake } from "lucide-react";
@@ -14,7 +15,7 @@ export type Draft = {
   days: number[]; // 1 = mon
   from: string; // hh:mm
   until: string;
-  audience: "everyone" | "new" | "drifting";
+  audience: "everyone" | "new" | "drifting" | "birthday";
 };
 
 // what the builder needs to guess the impact
@@ -23,6 +24,9 @@ export type Forecast = {
   liftByMult: Record<number, number>;
   fromHistory: boolean;
   drifting: number; // how many regulars are drifting right now
+  birthdays: { members: number; saved: number; upcoming: number }; // counts only, never dates
+  points: boolean; // points shop: deals multiply points, and every label says points
+  perVisit: number; // stamps or points one visit usually earns
 };
 
 const DOWS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -52,7 +56,7 @@ const TEMPLATES = [
   { key: "rain", name: "Rainy Day Triple", sub: "Turn it on when the forecast says rain. Gets people in anyway.", icon: CloudRain, tint: "bg-blue-soft text-blue-ink" },
   { key: "second", name: "Second Visit Bonus", sub: "Lots of new members never come back. This goes straight at that.", icon: UserPlus, tint: "bg-sage-soft text-sage-ink" },
   { key: "comeback", name: "Come Back Deal", sub: "For regulars drifting away. They already have stamps saved.", icon: Undo2, tint: "bg-rose-soft text-rose-ink" },
-  { key: "birthday", name: "Birthday Week", sub: "Double stamps the week of each member's birthday.", icon: Cake, tint: "bg-rose-soft text-rose-ink", soon: true },
+  { key: "birthday", name: "Birthday Week", sub: "Double stamps the week of each member's birthday. Turn it on once, it runs all year.", icon: Cake, tint: "bg-rose-soft text-rose-ink" },
 ] as const;
 
 export function draftFor(key: string): Draft {
@@ -79,6 +83,9 @@ export function draftFor(key: string): Draft {
       return { ...base, name: "Second Visit Bonus", mode: "repeat", start: ymd(now), end: ymd(plusDays(now, 30)), days: [1, 2, 3, 4, 5, 6, 7], audience: "new" };
     case "comeback":
       return { ...base, name: "Come Back Deal", mode: "repeat", start: ymd(now), end: ymd(plusDays(now, 14)), days: [1, 2, 3, 4, 5, 6, 7], audience: "drifting" };
+    case "birthday":
+      // always on for a year. each member only gets it during their own birthday week
+      return { ...base, name: "Birthday Week", mode: "repeat", start: ymd(now), end: ymd(plusDays(now, 365)), days: [1, 2, 3, 4, 5, 6, 7], audience: "birthday" };
     default: {
       const s = plusDays(now, 1);
       s.setHours(0, 0, 0, 0);
@@ -100,9 +107,11 @@ function predict(d: Draft, f: Forecast) {
   }
   if (d.audience === "new") perWeek *= 0.15; // only new members qualify
   if (d.audience === "drifting") perWeek = f.drifting * 0.4; // a share of drifting regulars come back
+  // about 1 in 52 saved birthdays lands in any given week, and those people tend to show up
+  if (d.audience === "birthday") perWeek = Math.max(f.birthdays.upcoming, f.birthdays.saved / 52) * 0.6;
   const lift = f.liftByMult[d.multiplier] ?? 0.12;
-  const extra = d.audience === "drifting" ? perWeek : perWeek * lift;
-  return { extra: Math.max(0, Math.round(extra)), bonus: Math.round((perWeek + extra) * 1.2 * (d.multiplier - 1)) };
+  const extra = d.audience === "drifting" || d.audience === "birthday" ? perWeek : perWeek * lift;
+  return { extra: Math.max(0, Math.round(extra)), bonus: Math.round((perWeek + extra) * f.perVisit * (d.multiplier - 1)) };
 }
 
 // initial = a draft to open with (from "plan a deal" or "run again"), note = why it opened
@@ -128,6 +137,9 @@ export function DealBuilder({ forecast, initial, note }: { forecast: Forecast; i
   };
 
   const set = (patch: Partial<Draft>) => setDraft((d) => (d ? { ...d, ...patch } : d));
+  // points shops get "Double Points Weekend", "2x points" and so on
+  const w = (text: string) => say(text, forecast.points);
+  const local = (d: Draft): Draft => ({ ...d, name: w(d.name) });
   const p = draft ? predict(draft, forecast) : null;
 
   // repeating deals run from the start of the first day to the end of the last
@@ -138,8 +150,10 @@ export function DealBuilder({ forecast, initial, note }: { forecast: Forecast; i
     const [h, m] = t.split(":").map(Number);
     return `${h % 12 || 12}${m ? `:${pad(m)}` : ""} ${h < 12 ? "AM" : "PM"}`;
   };
-  const banner = draft
-    ? `${draft.multiplier}x stamps` +
+  const banner = draft?.audience === "birthday"
+    ? w(`Happy birthday! ${draft.multiplier}x stamps all week`)
+    : draft
+    ? w(`${draft.multiplier}x stamps`) +
       (draft.mode === "repeat"
         ? `${draft.days.length && draft.days.length < 7 ? ` · ${draft.days.map((d) => DOWS[d - 1]).join(" + ")}` : " · every day"}${draft.from ? `, ${fmtTime(draft.from)}–${fmtTime(draft.until)}` : ""}`
         : "")
@@ -153,7 +167,7 @@ export function DealBuilder({ forecast, initial, note }: { forecast: Forecast; i
       <section aria-label="Start from a template" className="flex flex-col gap-2.5">
         <div className="flex items-center justify-between gap-3">
           <p className="text-xs font-bold uppercase tracking-wider text-muted">Start from a template</p>
-          <button onClick={() => setDraft(draftFor(""))} type="button" className="flex h-10 items-center gap-2 rounded-full bg-ink px-4 text-[13px] font-bold text-white hover:bg-[#46574F]">
+          <button onClick={() => setDraft(local(draftFor("")))} type="button" className="flex h-10 items-center gap-2 rounded-full bg-ink px-4 text-[13px] font-bold text-white hover:bg-[#46574F]">
             <Tag className="h-4 w-4" />
             New deal
           </button>
@@ -161,12 +175,12 @@ export function DealBuilder({ forecast, initial, note }: { forecast: Forecast; i
         <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-2.5">
           {TEMPLATES.map((t) => {
             const Icon = t.icon;
-            const soon = "soon" in t && t.soon;
+            const soon = Boolean((t as { soon?: boolean }).soon);
             return (
               <button
                 key={t.key}
                 disabled={soon}
-                onClick={() => setDraft(draftFor(t.key))}
+                onClick={() => setDraft(local(draftFor(t.key)))}
                 className="flex flex-col gap-2 rounded-[14px] border border-line bg-white px-4 py-3.5 text-left transition hover:-translate-y-px hover:border-ink disabled:cursor-default disabled:opacity-60 disabled:hover:translate-y-0 disabled:hover:border-line"
               >
                 <span className="flex items-center justify-between">
@@ -178,8 +192,8 @@ export function DealBuilder({ forecast, initial, note }: { forecast: Forecast; i
                     <span className="rounded-full bg-sage-soft px-2 py-0.5 text-[11px] font-bold text-sage-ink">{forecast.drifting} drifting now</span>
                   )}
                 </span>
-                <span className="text-sm font-bold">{t.name}</span>
-                <span className="text-xs leading-relaxed text-muted">{t.sub}</span>
+                <span className="text-sm font-bold">{w(t.name)}</span>
+                <span className="text-xs leading-relaxed text-muted">{w(t.sub)}</span>
               </button>
             );
           })}
@@ -210,7 +224,7 @@ export function DealBuilder({ forecast, initial, note }: { forecast: Forecast; i
 
             <label className="flex flex-col gap-1.5">
               <span className="text-[13px] font-bold">Name customers see</span>
-              <input value={draft.name} onChange={(e) => set({ name: e.target.value })} maxLength={60} placeholder="Double Stamp Weekend" className={field} />
+              <input value={draft.name} onChange={(e) => set({ name: e.target.value })} maxLength={60} placeholder={w("Double Stamp Weekend")} className={field} />
             </label>
 
             <div className="flex flex-col gap-1.5">
@@ -218,7 +232,7 @@ export function DealBuilder({ forecast, initial, note }: { forecast: Forecast; i
               <div className="flex gap-2">
                 {[2, 3, 4].map((m) => (
                   <button key={m} type="button" onClick={() => set({ multiplier: m })} className={`${pill(draft.multiplier === m)} h-10 flex-1`}>
-                    {m}x stamps
+                    {w(`${m}x stamps`)}
                   </button>
                 ))}
               </div>
@@ -272,7 +286,7 @@ export function DealBuilder({ forecast, initial, note }: { forecast: Forecast; i
             <div className="flex flex-col gap-1.5">
               <span className="text-[13px] font-bold">Who it’s for</span>
               <div className="flex flex-wrap gap-1.5">
-                {([["everyone", "Everyone"], ["new", "New members (first 14 days)"], ["drifting", "Drifting regulars"]] as const).map(([k, label]) => (
+                {([["everyone", "Everyone"], ["new", "New members (first 14 days)"], ["drifting", "Drifting regulars"], ["birthday", "Birthday this week"]] as const).map(([k, label]) => (
                   <button key={k} type="button" onClick={() => set({ audience: k })} className={`${pill(draft.audience === k)} rounded-full px-3 py-2 text-xs`}>
                     {label}
                   </button>
@@ -289,16 +303,28 @@ export function DealBuilder({ forecast, initial, note }: { forecast: Forecast; i
                   {draft.name || "Your deal"} · {banner}
                 </span>
                 <span className="text-center text-[11px] text-[#B7C3BE]">
-                  {draft.audience === "everyone" ? "Shows on every member's card" : draft.audience === "new" ? "Only new members see it" : "Only drifting regulars see it"}
+                  {draft.audience === "everyone" ? "Shows on every member's card" : draft.audience === "new" ? "Only new members see it" : draft.audience === "drifting" ? "Only drifting regulars see it" : "Only shows on a member's card during their birthday week"}
                 </span>
               </div>
             </div>
+
+            {draft.audience === "birthday" && (
+              <div className="flex flex-col gap-1 rounded-[14px] bg-paper px-4 py-3.5">
+                <span className="text-xs font-bold text-muted">Who it reaches</span>
+                <span className="text-[15px] font-extrabold">
+                  {forecast.birthdays.saved} of {forecast.birthdays.members} members have a birthday saved
+                </span>
+                <span className="text-xs text-muted">
+                  {forecast.birthdays.upcoming} birthday week{forecast.birthdays.upcoming === 1 ? "" : "s"} start in the next 7 days. Customers add theirs in the app or after scanning your QR. You never see the dates.
+                </span>
+              </div>
+            )}
 
             {p && (
               <div className="flex flex-col gap-1 rounded-[14px] bg-sage-soft px-4 py-3.5 text-sage-ink">
                 <span className="text-xs font-bold">{forecast.fromHistory ? "Predicted from your past deals" : "Rough estimate until you've run a few deals"}</span>
                 <span className="text-lg font-extrabold">+{p.extra} visits {draft.mode === "repeat" ? "a week" : "while it runs"}</span>
-                <span className="text-xs">About {p.bonus} bonus stamps given out.{draft.multiplier > 2 ? " 2x usually returns more per bonus stamp." : ""}</span>
+                <span className="text-xs">{w(`About ${p.bonus} bonus stamps given out.${draft.multiplier > 2 ? " 2x usually returns more per bonus stamp." : ""}`)}</span>
               </div>
             )}
 

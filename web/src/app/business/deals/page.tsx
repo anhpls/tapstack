@@ -5,8 +5,15 @@ import { createClient } from "@/lib/supabase/server";
 import { getDeals, getDrift, getInsights } from "@/lib/analytics";
 import { pctChange, signed } from "@/lib/format";
 import { nowMs, shopClock } from "@/lib/tz";
+import { getShopBirthdays } from "@/lib/birthdays";
+import { getProgramKind } from "@/lib/program";
+import { say } from "@/lib/units";
 import { DealBuilder, type Draft, type Forecast } from "@/components/deal-builder";
 import { endDeal, deleteDeal } from "./actions";
+import { endOffer, deleteOffer, type OfferInput } from "./offer-actions";
+import { DealKind } from "@/components/deal-kind";
+import { OfferBuilder } from "@/components/offer-builder";
+import { describeOffer, limitLabel, offerStub } from "@/lib/offers";
 
 const DOWS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const DAY = 86400000;
@@ -33,7 +40,7 @@ async function Deals({ searchParams }: { searchParams: PageProps<"/business/deal
   const tz = shop.timezone;
   const canEdit = shop.role !== "staff";
   const supabase = await createClient();
-  const [{ data }, results, insights, drift] = await Promise.all([
+  const [{ data }, results, insights, drift, birthdays, kind, { data: offerRows }, { data: offerStats }] = await Promise.all([
     supabase
       .from("stamp_promos")
       .select("id, name, multiplier, starts_at, ends_at, days_of_week, start_time, end_time, audience")
@@ -42,6 +49,14 @@ async function Deals({ searchParams }: { searchParams: PageProps<"/business/deal
     getDeals(shop.id),
     getInsights(shop.id, tz),
     getDrift(shop.id),
+    getShopBirthdays(shop.id),
+    getProgramKind(shop.id),
+    supabase
+      .from("offers")
+      .select("id, name, kind, item, free_item, value, min_spend, starts_at, ends_at, days_of_week, start_time, end_time, audience, limit_kind, limit_n, require_code")
+      .eq("shop_id", shop.id)
+      .order("starts_at", { ascending: false }),
+    supabase.rpc("offer_results", { p_shop_id: shop.id }),
   ]);
   const promos = (data ?? []) as Promo[];
   const resultFor = (id: string) => results.find((r) => r.id === id);
@@ -62,14 +77,16 @@ async function Deals({ searchParams }: { searchParams: PageProps<"/business/deal
       fromHistory = true;
     }
   }
-  const forecast: Forecast = { heat: insights.heat, liftByMult, fromHistory, drifting: drift.length };
+  const forecast: Forecast = { heat: insights.heat, liftByMult, fromHistory, drifting: drift.length, birthdays, points: kind.points, perVisit: kind.perVisit };
 
   // open the builder pre-filled? from "plan a deal" or "run again"
   let initial: Draft | undefined;
   let note: string | undefined;
-  if (str("from") === "plan") {
+  const planOffer = str("from") === "plan" && str("type") === "offer";
+  if (str("from") === "plan" && !planOffer) {
     const mult = Number(str("mult"));
-    initial = { name: str("name"), multiplier: [2, 3, 4, 5].includes(mult) ? mult : 2, mode: "stretch", start: str("start"), end: str("end"), days: [], from: "", until: "", audience: "everyone" };
+    const aud = str("audience");
+    initial = { name: str("name"), multiplier: [2, 3, 4, 5].includes(mult) ? mult : 2, mode: "stretch", start: str("start"), end: str("end"), days: [], from: "", until: "", audience: (["everyone", "new", "drifting", "birthday"].includes(aud) ? aud : "everyone") as Draft["audience"] };
     note = "Filled in from your plan. Check it, then schedule.";
   }
   const again = promos.find((p) => p.id === str("again"));
@@ -88,8 +105,8 @@ async function Deals({ searchParams }: { searchParams: PageProps<"/business/deal
     const range = `${day(d.starts_at)} – ${day(d.ends_at)}`;
     const days = d.days_of_week?.length ? ` · ${d.days_of_week.map((x) => DOWS[x - 1]).join(" + ")}` : "";
     const hours = d.start_time && d.end_time ? `, ${time(d.start_time)}–${time(d.end_time)}` : "";
-    const who = d.audience === "new" ? " · new members" : d.audience === "drifting" ? " · drifting regulars" : "";
-    return `${range}${days}${hours} · ${d.multiplier}x stamps${who}`;
+    const who = d.audience === "new" ? " · new members" : d.audience === "drifting" ? " · drifting regulars" : d.audience === "birthday" ? " · birthday week" : "";
+    return say(`${range}${days}${hours} · ${d.multiplier}x stamps${who}`, kind.points);
   };
 
   // timeline: 7 days back, 14 ahead, in the shop's clock
@@ -103,15 +120,26 @@ async function Deals({ searchParams }: { searchParams: PageProps<"/business/deal
     const d = shopClock(new Date(iso), tz).date;
     return Math.round((new Date(`${d}T12:00:00Z`).getTime() - todayNoon) / DAY) + 7;
   };
-  const bars = promos
+  // boosts and offers share the timeline. offers get their own color so they're easy to tell apart
+  const timelineItems = [
+    ...promos.map((d) => ({ id: d.id, name: d.name, starts_at: d.starts_at, ends_at: d.ends_at, offer: false })),
+    ...((offerRows ?? []) as unknown as { id: string; name: string; starts_at: string; ends_at: string }[]).map((o) => ({ ...o, offer: true })),
+  ];
+  const bars = timelineItems
     .map((d) => {
       const a = Math.max(0, colOf(d.starts_at));
       const b = Math.min(20, colOf(new Date(t(d.ends_at) - 1).toISOString()));
       if (b < 0 || a > 20 || b < a) return null;
       const state = t(d.ends_at) <= now ? "past" : t(d.starts_at) <= now ? "live" : "soon";
-      const r = resultFor(d.id);
-      const label = state === "past" && r?.lift != null ? `${d.name} · ${pctChange(r.lift)}` : state === "live" ? `${d.name} · live` : d.name;
-      return { id: d.id, a, b, state, label };
+      const r = d.offer ? undefined : resultFor(d.id);
+      const name = d.offer ? `Offer · ${d.name}` : d.name;
+      const label = state === "past" && r?.lift != null ? `${name} · ${pctChange(r.lift)}` : state === "live" ? `${name} · live` : name;
+      const tone = state === "past"
+        ? "bg-[#EEEDE8] text-muted"
+        : d.offer
+          ? state === "live" ? "bg-rose-ink text-white" : "border-2 border-dashed border-rose-ink bg-rose-soft text-rose-ink"
+          : state === "live" ? "bg-coral text-white" : "bg-blue text-white";
+      return { id: d.id, a, b, state, label, tone };
     })
     .filter((x) => x !== null);
 
@@ -132,7 +160,32 @@ async function Deals({ searchParams }: { searchParams: PageProps<"/business/deal
       </header>
 
       {canEdit ? (
-        <DealBuilder key={str("again") || str("start") || "builder"} forecast={forecast} initial={initial} note={note} />
+        <DealKind
+          initialKind={planOffer ? "offer" : "boost"}
+          points={kind.points}
+          boosts={<DealBuilder key={str("again") || str("start") || "builder"} forecast={forecast} initial={initial} note={note} />}
+          offers={
+            <OfferBuilder
+              key={planOffer ? str("start") + str("kind") : "offers"}
+              shopName={shop.name}
+              initial={
+                planOffer
+                  ? {
+                      kind: (["bogo", "percent", "amount", "addon", "price"].includes(str("kind")) ? str("kind") : "bogo") as OfferInput["kind"],
+                      value: Number(str("value")) || null,
+                      cost_per_use: Number(str("cost")) || null,
+                      start: str("start"),
+                      end: str("end"),
+                      days: str("days") ? str("days").split(",").map(Number) : [],
+                      from: str("fromT"),
+                      until: str("untilT"),
+                      audience: (["everyone", "new", "drifting", "birthday"].includes(str("audience")) ? str("audience") : "everyone") as OfferInput["audience"],
+                    }
+                  : undefined
+              }
+            />
+          }
+        />
       ) : (
         <p className="rounded-xl bg-paper px-4 py-3 text-sm text-muted">Only owners and managers can create deals.</p>
       )}
@@ -140,7 +193,11 @@ async function Deals({ searchParams }: { searchParams: PageProps<"/business/deal
       <section aria-label="Timeline" className="flex flex-col gap-3 rounded-2xl border border-line bg-white px-5 py-4">
         <div className="flex items-baseline justify-between gap-3">
           <h2 className="text-[15px] font-bold">Last week and the next two</h2>
-          <span className="text-xs text-muted">Bars show when each deal runs</span>
+          <span className="flex flex-wrap items-center gap-3 text-xs text-muted">
+            <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-sm bg-coral" />Boost</span>
+            <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-sm bg-rose-ink" />Offer</span>
+            <span>Solid = live, lighter = coming up</span>
+          </span>
         </div>
         <div className="overflow-x-auto">
           <div className="min-w-[720px]">
@@ -158,7 +215,7 @@ async function Deals({ searchParams }: { searchParams: PageProps<"/business/deal
                 <div key={b.id} className="grid grid-cols-[repeat(21,minmax(0,1fr))] gap-[3px]">
                   <span
                     title={b.label}
-                    className={`flex h-[26px] items-center overflow-hidden whitespace-nowrap rounded-lg px-2.5 text-xs font-bold ${b.state === "live" ? "bg-coral text-white" : b.state === "soon" ? "bg-blue text-white" : "bg-[#EEEDE8] text-muted"}`}
+                    className={`flex h-[26px] items-center overflow-hidden whitespace-nowrap rounded-lg px-2.5 text-xs font-bold ${b.tone}`}
                     style={{ gridColumn: `${b.a + 1} / ${b.b + 2}` }}
                   >
                     {b.label}
@@ -223,6 +280,8 @@ async function Deals({ searchParams }: { searchParams: PageProps<"/business/deal
           })}
         </section>
       </div>
+
+      <OffersList rows={(offerRows ?? []) as unknown as OfferRow[]} stats={(offerStats ?? []) as unknown as OfferStat[]} canEdit={canEdit} day={day} />
     </div>
   );
 }
@@ -249,6 +308,65 @@ function runAgainDraft(d: Promo, tz: string): Draft {
     days: d.days_of_week ?? [],
     from: d.start_time?.slice(0, 5) ?? "",
     until: d.end_time?.slice(0, 5) ?? "",
-    audience: (["everyone", "new", "drifting"].includes(d.audience) ? d.audience : "everyone") as Draft["audience"],
+    audience: (["everyone", "new", "drifting", "birthday"].includes(d.audience) ? d.audience : "everyone") as Draft["audience"],
   };
+}
+
+type OfferRow = {
+  id: string; name: string; kind: string; item: string | null; free_item: string | null; value: number | null; min_spend: number | null;
+  starts_at: string; ends_at: string; days_of_week: number[] | null; start_time: string | null; end_time: string | null;
+  audience: string; limit_kind: string; limit_n: number | null; require_code: boolean;
+};
+type OfferStat = { id: string; uses: number; people: number; visits: number; expected: number; new_members: number; came_back: number; est_cost: number };
+
+// offers, live and past, with how each one did
+function OffersList({ rows, stats, canEdit, day }: { rows: OfferRow[]; stats: OfferStat[]; canEdit: boolean; day: (iso: string) => string }) {
+  if (!rows.length) return null;
+  const now = nowMs();
+  const statFor = (id: string) => stats.find((x) => x.id === id);
+  const who = (a: string) => (a === "new" ? " · new members" : a === "drifting" ? " · drifting regulars" : a === "birthday" ? " · birthday week" : "");
+  return (
+    <section aria-label="Offers" className="flex flex-col rounded-2xl border border-line bg-white px-5 py-4">
+      <div className="mb-2 flex items-baseline justify-between gap-3">
+        <h2 className="text-[15px] font-bold">Offers</h2>
+        <span className="text-xs text-muted">Cost is an estimate from what you entered, until a register is connected</span>
+      </div>
+      {rows.map((o) => {
+        const st = statFor(o.id);
+        const live = new Date(o.starts_at).getTime() <= now && new Date(o.ends_at).getTime() > now;
+        const soon = new Date(o.starts_at).getTime() > now;
+        const extra = st && Number(st.expected) > 0 ? Math.round(st.visits - Number(st.expected)) : null;
+        const lift = st && Number(st.expected) > 0 ? (st.visits - Number(st.expected)) / Number(st.expected) : null;
+        return (
+          <div key={o.id} className="flex flex-wrap items-center gap-3 border-t border-line-soft py-3">
+            <span className="flex h-10 min-w-12 items-center justify-center rounded-xl bg-rose-soft px-2 text-sm font-black text-rose-ink">{offerStub(o)}</span>
+            <div className="min-w-[220px] flex-1">
+              <p className="flex items-center gap-2 text-sm font-bold">
+                {o.name}
+                <span className={`rounded-full px-2 py-0.5 text-[11px] ${live ? "bg-sage-soft text-sage-ink" : soon ? "bg-blue-soft text-blue-ink" : "bg-paper text-muted"}`}>{live ? "Live" : soon ? `Starts ${day(o.starts_at)}` : "Ended"}</span>
+                {o.require_code && <span className="rounded-full bg-paper px-2 py-0.5 text-[11px] text-muted">Phone code</span>}
+              </p>
+              <p className="text-xs text-muted">
+                {o.name !== describeOffer(o) ? `${describeOffer(o)} · ` : ""}{day(o.starts_at)} – {day(o.ends_at)} · {limitLabel(o.limit_kind, o.limit_n).toLowerCase()}{who(o.audience)}
+              </p>
+            </div>
+            {st && !soon && (
+              <div className="flex gap-5 text-right text-xs text-muted">
+                <span className="flex flex-col"><b className="text-sm text-ink">{st.uses}</b>used</span>
+                <span className="flex flex-col"><b className="text-sm text-ink">{st.people}</b>people</span>
+                <span className="flex flex-col"><b className={`text-sm ${extra !== null && extra < 0 ? "text-rose-ink" : "text-sage-ink"}`}>{lift === null ? "—" : `${lift >= 0 ? "+" : ""}${Math.round(lift * 100)}%`}</b>visits</span>
+                <span className="flex flex-col"><b className="text-sm text-ink">{st.came_back}</b>came back</span>
+                <span className="flex flex-col"><b className="text-sm text-ink">${Math.round(Number(st.est_cost))}</b>cost</span>
+              </div>
+            )}
+            {canEdit && (live || soon) && (
+              <form action={live ? endOffer.bind(null, o.id) : deleteOffer.bind(null, o.id)}>
+                <button className="whitespace-nowrap rounded-full border border-[#D5D9D2] px-3 py-1.5 text-xs font-bold hover:border-ink">{live ? "End now" : "Cancel"}</button>
+              </form>
+            )}
+          </div>
+        );
+      })}
+    </section>
+  );
 }
