@@ -23,6 +23,8 @@
   --color-coral: #c9735f;
   --color-rose-soft: #f5e1da;
   --color-rose-ink: #9a4a38;
+
+  --color-sand: #c9a57e;
 }
 
 /* fonts come from next/font in layout.tsx. inline = use the variable as is */

@@ -88,7 +88,7 @@ struct BusinessHomeView: View {
                             .background(Theme.accent.opacity(0.15), in: RoundedRectangle(cornerRadius: 14))
                     }
                     CardView(card: card)
-                    Stepper("Drinks bought: \(count)", value: $count, in: 1...5)
+                    Stepper("Stamps to give: \(count)", value: $count, in: 1...5)
                         .padding()
                         .background(.white, in: RoundedRectangle(cornerRadius: 14))
                     

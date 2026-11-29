@@ -13,11 +13,16 @@ export default function CounterPage() {
       >
         <Heading />
       </Suspense>
-      <Counter />
-      <h2 className="mt-12 text-xs font-bold uppercase tracking-wide text-[#6E7772]">
-        Verify Paper Card
+      {/* both read ?member= / ?transfer= from the url, so they need a suspense boundary */}
+      <Suspense fallback={null}>
+        <Counter />
+      </Suspense>
+      <h2 className="mt-12 text-xs font-bold uppercase tracking-wide text-muted">
+        Verify paper card
       </h2>
-      <TransferVerify />
+      <Suspense fallback={null}>
+        <TransferVerify />
+      </Suspense>
     </div>
   );
 }

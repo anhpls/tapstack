@@ -1,49 +1,180 @@
 import { Suspense } from "react";
+import Link from "next/link";
+import { Plus } from "lucide-react";
 import { getCurrentShop } from "@/lib/auth";
-import { getOverviewStats } from "@/lib/stats";
+import { getOverviewStats, RANGES, type Range } from "@/lib/stats";
+import { getAttention } from "@/lib/attention";
+import { NeedsAttention } from "@/components/needs-attention";
+import { AutoRefresh } from "@/components/auto-refresh";
 
-export default function OverviewPage() {
+const SHOP_TZ = "America/Los_Angeles"; // todo: per-shop timezone
+
+type Kpi = {
+  label: string;
+  dot: string;
+  value: string;
+  delta: string;
+  tone: "up" | "down" | "flat";
+};
+
+// "+12%", "+3", "+4 pts"... and which color it gets
+function change(
+  value: number,
+  before: number,
+  kind: "pct" | "count" | "pts",
+): Pick<Kpi, "delta" | "tone"> {
+  const diff = value - before;
+  const tone = diff > 0 ? "up" : diff < 0 ? "down" : "flat";
+  const sign = diff > 0 ? "+" : diff < 0 ? "−" : "";
+  if (kind === "pct") {
+    if (before === 0)
+      return {
+        delta: value ? "New" : "No change",
+        tone: value ? "up" : "flat",
+      }; // can't do % of 0
+    return {
+      delta: `${sign}${Math.abs(Math.round((diff / before) * 100))}%`,
+      tone,
+    };
+  }
+  if (kind === "pts") {
+    // rates read better as "up from 41%" than "+5 pts" (and pts sounds like reward points)
+    if (diff === 0) return { delta: "No change", tone };
+    return { delta: `${diff > 0 ? "Up" : "Down"} from ${before}%`, tone };
+  }
+  if (diff === 0) return { delta: "No change", tone };
+  return { delta: `${sign}${Math.abs(diff)}`, tone };
+}
+
+const toneClass = {
+  up: "text-sage-ink",
+  down: "text-rose-ink",
+  flat: "text-muted",
+};
+
+export default function OverviewPage({ searchParams }: PageProps<"/business">) {
   return (
     <Suspense fallback={null}>
-      <Overview />
+      <Overview searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function Overview() {
-  const shop = await getCurrentShop();
-  const s = await getOverviewStats(shop.id);
+async function Overview({
+  searchParams,
+}: {
+  searchParams: PageProps<"/business">["searchParams"];
+}) {
+  const sp = await searchParams;
+  const asked = Number(sp.range);
+  const days: Range = RANGES.includes(asked as Range) ? (asked as Range) : 30; // anything weird = 30
 
-  const cards = [
-    { label: "Members", value: s.members, note: "Cards in wallets" },
+  const shop = await getCurrentShop();
+  const [s, attention] = await Promise.all([
+    getOverviewStats(shop.id, days),
+    getAttention(shop.id),
+  ]);
+
+  const kpis: Kpi[] = [
+    {
+      label: "Visits",
+      dot: "bg-sage",
+      value: s.visits.value.toLocaleString("en-US"),
+      ...change(s.visits.value, s.visits.before, "pct"),
+    },
+    {
+      label: "New members",
+      dot: "bg-blue",
+      value: String(s.newMembers.value),
+      ...change(s.newMembers.value, s.newMembers.before, "count"),
+    },
+    {
+      label: "Rewards redeemed",
+      dot: "bg-coral",
+      value: String(s.rewards.value),
+      ...change(s.rewards.value, s.rewards.before, "count"),
+    },
     {
       label: "Came back",
-      value: `${s.returnRate}%`,
-      note: `${s.repeat} of ${s.active} this month`,
+      dot: "bg-sand",
+      value: `${s.cameBack.value}%`,
+      ...change(s.cameBack.value, s.cameBack.before, "pts"),
     },
-    { label: "Rewards redeemed", value: s.rewards, note: "Last 30 days" },
-    { label: "Paper cards moved", value: s.transfers, note: "Now digital" },
   ];
 
-  return (
-    <div className="mx-auto max-w-6xl">
-      <h1 className="text-2xl font-semibold tracking-tight">{shop.name}</h1>
-      <p className="mt-1 text-sm text-neutral-500">Your shop at a glance</p>
+  const today = new Date().toLocaleDateString("en-US", {
+    weekday: "long",
+    month: "short",
+    day: "numeric",
+    timeZone: SHOP_TZ,
+  });
 
-      <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {cards.map((c) => (
+  return (
+    <div className="mx-auto flex max-w-6xl flex-col gap-6">
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="text-sm font-semibold text-muted">{today}</p>
+          <h1 className="mt-1.5 text-3xl font-bold tracking-tight">Overview</h1>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3">
+          {/* range switch, just links so it lives in the url */}
           <div
-            key={c.label}
-            className="rounded-2xl border border-neutral-200 bg-white p-5"
+            role="tablist"
+            aria-label="Time range"
+            className="flex rounded-full border border-line bg-white p-1"
           >
-            <p className="text-sm text-neutral-500">{c.label}</p>
-            <p className="mt-2 text-3xl font-semibold tracking-tight">
-              {c.value}
+            {RANGES.map((r) => (
+              <Link
+                key={r}
+                href={`/business?range=${r}`}
+                scroll={false}
+                role="tab"
+                aria-selected={r === days}
+                className={`rounded-full px-4 py-2 text-sm font-bold transition-colors ${r === days ? "bg-ink text-white" : "text-muted hover:text-ink"}`}
+              >
+                {r}D
+              </Link>
+            ))}
+          </div>
+          <Link
+            href="/business/counter"
+            className="flex h-11 items-center gap-2 rounded-full bg-ink px-5 text-[15px] font-bold text-white transition-colors hover:bg-[#46574F]"
+          >
+            <Plus className="h-[18px] w-[18px]" strokeWidth={2.2} />
+            Give stamps
+          </Link>
+        </div>
+      </header>
+
+      <NeedsAttention {...attention} />
+      <AutoRefresh seconds={15} />
+
+      <section
+        aria-label="Key numbers"
+        className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
+      >
+        {kpis.map((k) => (
+          <div
+            key={k.label}
+            className="flex flex-col gap-2 rounded-2xl border border-line bg-white px-[22px] py-5"
+          >
+            <p className="flex items-center gap-2 text-sm font-semibold text-muted">
+              <span className={`h-2 w-2 rounded-full ${k.dot}`} />
+              {k.label}
             </p>
-            <p className="mt-1 text-xs text-neutral-500">{c.note}</p>
+            <p className="text-[32px] font-bold tracking-tight tabular-nums">
+              {k.value}
+            </p>
+            <p className={`text-[13px] font-bold ${toneClass[k.tone]}`}>
+              {k.delta}{" "}
+              <span className="font-medium text-muted">
+                vs previous {days} days
+              </span>
+            </p>
           </div>
         ))}
-      </div>
+      </section>
     </div>
   );
 }

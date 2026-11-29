@@ -490,6 +490,17 @@ export type Database = {
       is_shop_manager: { Args: { p_shop_id: string }; Returns: boolean }
       is_shop_owner: { Args: { p_shop_id: string }; Returns: boolean }
       join_shop: { Args: { p_shop_id: string }; Returns: undefined }
+      overview_stats: {
+        Args: { p_days?: number; p_shop_id: string }
+        Returns: {
+          active_count: number
+          new_members: number
+          period: string
+          repeat_count: number
+          rewards: number
+          visits: number
+        }[]
+      }
       redeem_reward: { Args: { p_member_number: string }; Returns: number }
       remove_member: {
         Args: { p_shop_id: string; p_user_id: string }

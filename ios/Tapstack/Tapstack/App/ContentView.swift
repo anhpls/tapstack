@@ -14,6 +14,7 @@ struct ContentView: View {
     @State private var showingAddOwn = false
     @State private var roles: [ShopRole] = []
     @State private var businessShop: ShopRole?
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         if let shop = businessShop {
@@ -55,11 +56,16 @@ struct ContentView: View {
                     }
                     .task {
                         await store.load()
+                        await store.startLive()   // live stamps + rewards from the counter
                         roles = (try? await supabase
                             .from("shop_members")
                             .select("shop_id, role, shops(name)")
                             .execute()
                             .value) ?? []
+                    }
+                    // realtime pauses in the background, so catch up when the app opens again
+                    .onChange(of: scenePhase) { _, phase in
+                        if phase == .active { Task { await store.load() } }
                     }
                     .sheet(isPresented: $showingJoin) {
                         JoinShopView(store: store)

@@ -80,6 +80,8 @@ final class CardStore {
     var cards: [LoyaltyCard] = []
     var isLoading = false
     var errorMessage: String?
+    private var liveChannel: RealtimeChannelV2?
+    private var reloadTask: Task<Void, Never>?
 
     func load() async {
         isLoading = true
@@ -146,6 +148,35 @@ final class CardStore {
             await load()
         } catch {
             errorMessage = error.localizedDescription
+        }
+    }
+    
+    // start listening once; any stamp or reward change on my cards triggers a reload
+    func startLive() async {
+        guard liveChannel == nil else { return }
+        let channel = supabase.channel("my-cards")
+        let stamps = channel.postgresChange(AnyAction.self, schema: "public", table: "stamps")
+        let rewards = channel.postgresChange(AnyAction.self, schema: "public", table: "redemptions")
+        liveChannel = channel
+
+        do {
+            try await channel.subscribeWithError()
+        } catch {
+            liveChannel = nil
+            return // no live updates, pull to refresh still works
+        }
+
+        Task { for await _ in stamps { scheduleReload() } }
+        Task { for await _ in rewards { scheduleReload() } }
+    }
+
+    // 2 stamps = 2 events, so wait a beat and reload once instead of twice
+    private func scheduleReload() {
+        reloadTask?.cancel()
+        reloadTask = Task {
+            try? await Task.sleep(for: .milliseconds(400))
+            guard !Task.isCancelled else { return }
+            await load()
         }
     }
     

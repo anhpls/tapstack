@@ -1,14 +1,16 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, useEffect } from "react";
 import {
   findTransfer,
   completeTransfer,
   type TransferResult,
 } from "@/app/business/counter/actions";
+import { useSearchParams } from "next/navigation";
 
 export function TransferVerify() {
-  const [code, setCode] = useState("");
+  const params = useSearchParams();
+  const [code, setCode] = useState(params.get("transfer") ?? "");
   const [result, setResult] = useState<TransferResult>({});
   const [confirm, setConfirm] = useState(0);
   const [pending, startTransition] = useTransition();
@@ -19,6 +21,12 @@ export function TransferVerify() {
       setResult(r);
       setConfirm(r.claimed ?? 0); // start at what they claimed, staff can lower it
     });
+
+  // opened from "Verify" on the overview? look the code up right away
+  useEffect(() => {
+    if (code.length === 4) find();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const done = () =>
     startTransition(async () => {

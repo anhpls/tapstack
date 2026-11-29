@@ -193,7 +193,9 @@ struct CardDetailView: View {
             Task { await fadeBrightness(to: target) }       // fade back down
         }
         .task { await loadHistory() }
-        .fullScreenCover(isPresented: $showingRedeem) {
+        .fullScreenCover(isPresented: $showingRedeem, onDismiss: {
+            Task { await refresh() } // pull the new balance + history once the redeem screen closes
+        }) {
             RedeemView(card: card)
         }
         .sheet(isPresented: $showingEdit) {
