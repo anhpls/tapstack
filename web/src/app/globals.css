@@ -25,6 +25,27 @@
   --color-rose-ink: #9a4a38;
 
   --color-sand: #c9a57e;
+  --animate-rise: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  --animate-draw: draw 1.4s cubic-bezier(0.3, 0.6, 0.2, 1);
+
+  /* lines "draw themselves" in. pair with pathLength=1 + strokeDasharray=1 */
+  @keyframes draw {
+    from { stroke-dashoffset: 1; }
+    to { stroke-dashoffset: 0; }
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+      filter: blur(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+      filter: none;
+    }
+  }
 }
 
 /* fonts come from next/font in layout.tsx. inline = use the variable as is */
@@ -35,4 +56,12 @@
 
 body {
   @apply bg-paper text-ink antialiased;
+}
+
+/* respect people who turn motion off */
+@media (prefers-reduced-motion: reduce) {
+  .animate-rise,
+  .animate-draw {
+    animation: none;
+  }
 }

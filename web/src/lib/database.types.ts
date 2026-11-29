@@ -24,6 +24,7 @@ export type Database = {
           id: string
           member_number: string
           shop_id: string
+          source: string | null
           user_id: string
         }
         Insert: {
@@ -35,6 +36,7 @@ export type Database = {
           id?: string
           member_number?: string
           shop_id: string
+          source?: string | null
           user_id: string
         }
         Update: {
@@ -46,6 +48,7 @@ export type Database = {
           id?: string
           member_number?: string
           shop_id?: string
+          source?: string | null
           user_id?: string
         }
         Relationships: [
@@ -440,6 +443,52 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      day_events: {
+        Args: { p_day: string; p_shop_id: string; p_tz?: string }
+        Returns: {
+          at: string
+          kind: string
+        }[]
+      }
+      deal_results: {
+        Args: { p_shop_id: string }
+        Returns: {
+          bonus_stamps: number
+          ends_at: string
+          expected: number
+          id: string
+          multiplier: number
+          name: string
+          new_members: number
+          starts_at: string
+          visits: number
+        }[]
+      }
+      drift_candidates: {
+        Args: { p_limit?: number; p_shop_id: string }
+        Returns: {
+          avg_gap_days: number
+          balance: number
+          days_since: number
+          member_number: string
+          stamps_needed: number
+          visits: number
+        }[]
+      }
+      shop_insights: {
+        Args: { p_shop_id: string; p_tz?: string }
+        Returns: Json
+      }
+      today_vs_typical: {
+        Args: { p_shop_id: string; p_tz?: string }
+        Returns: {
+          high: number
+          hour: number
+          low: number
+          today: number
+          typical: number
+        }[]
+      }
       adjust_stamps: {
         Args: { p_change: number; p_member_number: string }
         Returns: number
@@ -546,6 +595,17 @@ export type Database = {
           membership_id: string
           rewards: number
           visits: number
+        }[]
+      }
+      shop_feed: {
+        Args: { p_days?: number; p_limit?: number; p_shop_id: string }
+        Returns: {
+          amount: number
+          bonus: number
+          happened_at: string
+          id: string
+          kind: string
+          member_number: string
         }[]
       }
       shop_team: {

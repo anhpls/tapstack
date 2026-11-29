@@ -5,9 +5,15 @@ import { getCurrentShop } from "@/lib/auth";
 import { getOverviewStats, RANGES, type Range } from "@/lib/stats";
 import { getAttention } from "@/lib/attention";
 import { NeedsAttention } from "@/components/needs-attention";
-import { AutoRefresh } from "@/components/auto-refresh";
-
-const SHOP_TZ = "America/Los_Angeles"; // todo: per-shop timezone
+import { getFeed } from "@/lib/feed";
+import { LiveActivity } from "@/components/live-activity";
+import { LiveUpdates } from "@/components/live-updates";
+import { TodayChart } from "@/components/today-chart";
+import { AskShop } from "@/components/ask-shop";
+import { DealBoard } from "@/components/deal-board";
+import { DriftList } from "@/components/drift-list";
+import { getDeals, getDrift, getTodayVsTypical } from "@/lib/analytics";
+import { SHOP_TZ, shopClock } from "@/lib/tz";
 
 type Kpi = {
   label: string;
@@ -17,7 +23,7 @@ type Kpi = {
   tone: "up" | "down" | "flat";
 };
 
-// "+12%", "+3", "+4 pts"... and which color it gets
+// "+12%", "+3", "up from 41%"... and which color it gets
 function change(
   value: number,
   before: number,
@@ -70,9 +76,14 @@ async function Overview({
   const days: Range = RANGES.includes(asked as Range) ? (asked as Range) : 30; // anything weird = 30
 
   const shop = await getCurrentShop();
-  const [s, attention] = await Promise.all([
+  // everything at once, none of these depend on each other
+  const [s, attention, feed, hours, deals, drift] = await Promise.all([
     getOverviewStats(shop.id, days),
     getAttention(shop.id),
+    getFeed(shop.id, { limit: 5 }), // just a peek, the activity page has the rest
+    getTodayVsTypical(shop.id),
+    getDeals(shop.id),
+    getDrift(shop.id),
   ]);
 
   const kpis: Kpi[] = [
@@ -148,7 +159,10 @@ async function Overview({
       </header>
 
       <NeedsAttention {...attention} />
-      <AutoRefresh seconds={15} />
+      {/* realtime: refreshes this page when the counter does something */}
+      <LiveUpdates />
+
+      <TodayChart rows={hours} now={shopClock().hour} />
 
       <section
         aria-label="Key numbers"
@@ -175,6 +189,15 @@ async function Overview({
           </div>
         ))}
       </section>
+
+      <LiveActivity items={feed} seeAll="/business/activity" />
+
+      <AskShop />
+
+      <div className="grid items-start gap-4 lg:grid-cols-[3fr_2fr]">
+        <DealBoard deals={deals} compact />
+        <DriftList items={drift} limit={3} seeAll="/business/insights#drift" />
+      </div>
     </div>
   );
 }

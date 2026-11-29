@@ -11,6 +11,7 @@ import {
   ScanLine,
   LogOut,
   ArrowLeftRight,
+  TrendingUp,
 } from "lucide-react";
 import Image from "next/image";
 import type { StaffShop } from "@/lib/auth";
@@ -20,6 +21,7 @@ import { signOut } from "@/app/actions";
 // nav bar
 const nav = [
   { href: "/business", label: "Overview", icon: LayoutDashboard },
+  { href: "/business/insights", label: "Insights", icon: TrendingUp },
   { href: "/business/counter", label: "Counter", icon: ScanLine },
   { href: "/business/customers", label: "Customers", icon: Users },
   { href: "/business/rewards", label: "Rewards", icon: Stamp },
@@ -58,10 +60,10 @@ export function Sidebar({
 
       <nav className="flex flex-col gap-1">
         {nav.map(({ href, label, icon: Icon }) => {
-          // overview only lights up on itself, the rest also on their sub pages
+          // overview also covers its activity sub page, the rest light up on their sub pages
           const active =
             href === "/business"
-              ? pathname === href
+              ? pathname === href || pathname.startsWith("/business/activity")
               : pathname.startsWith(href);
           return (
             <Link

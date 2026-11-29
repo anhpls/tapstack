@@ -3,30 +3,14 @@
 import Link from "next/link";
 import { Gift, ScanLine } from "lucide-react";
 import type { Attention } from "@/lib/attention";
-import { useSyncExternalStore } from "react";
+import { useNow } from "@/lib/use-now";
 
 const REWARD_WINDOW = 5 * 60; // reward codes last 5 min
 const TRANSFER_WINDOW = 10 * 60; // paper card codes last 10 min
 
-// a ticking clock as an "external store": the browser re-renders us once a second
-function subscribeToClock(onTick: () => void) {
-  const t = setInterval(onTick, 1000);
-  return () => clearInterval(t);
-}
-
-// whole seconds, so the value only changes once a second (react needs it stable between ticks)
-const nowInSeconds = () => Math.floor(Date.now() / 1000);
-
-// on the server there's no clock yet, so null (same as before: no countdown text until loaded)
-const noClockOnServer = () => null;
-
 export function NeedsAttention({ rewards, transfers }: Attention) {
-  // null until mounted, so server and browser don't disagree about the time
-  const now = useSyncExternalStore(
-    subscribeToClock,
-    nowInSeconds,
-    noClockOnServer,
-  );
+  // null on the server, so server and browser don't disagree about the time
+  const now = useNow();
 
   const left = (iso: string) =>
     now === null
