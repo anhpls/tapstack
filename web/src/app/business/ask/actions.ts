@@ -2,6 +2,7 @@
 
 import Anthropic from "@anthropic-ai/sdk";
 import { getCurrentShop } from "@/lib/auth";
+import { createClient } from "@/lib/supabase/server";
 import { getOverviewStats } from "@/lib/data/stats";
 import { getDeals, getDrift, getInsights, getTodayVsTypical } from "@/lib/data/analytics";
 import { getFeed } from "@/lib/data/feed";
@@ -98,6 +99,11 @@ export async function askShop(question: string): Promise<AskResult> {
   }
 
   const shop = await getCurrentShop();
+  if (shop.isDemo) {
+    const supabase = await createClient();
+    const { data: ok } = await supabase.rpc("demo_ask_ok", { p_shop_id: shop.id });
+    if (!ok) return { error: "That's all the questions the demo gets. Sign up to ask your own shop as much as you like." };
+  }
   const client = new Anthropic(); // reads ANTHROPIC_API_KEY from the environment
 
   const system = [

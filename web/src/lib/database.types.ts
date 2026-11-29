@@ -35,6 +35,29 @@ export type Database = {
         }
         Relationships: []
       }
+      demo_asks: {
+        Row: {
+          asked_at: string
+          shop_id: string
+        }
+        Insert: {
+          asked_at?: string
+          shop_id: string
+        }
+        Update: {
+          asked_at?: string
+          shop_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "demo_asks_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       member_profiles: {
         Row: {
           membership_id: string
@@ -110,6 +133,198 @@ export type Database = {
             columns: ["shop_id"]
             isOneToOne: false
             referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      night_shift_ideas: {
+        Row: {
+          cost: number
+          created_at: string
+          decided_at: string | null
+          id: string
+          kind: string
+          offer_id: string | null
+          payload: Json
+          predicted: number
+          promo_id: string | null
+          run_id: string | null
+          shop_id: string
+          status: string
+          title: string
+          why: string
+        }
+        Insert: {
+          cost?: number
+          created_at?: string
+          decided_at?: string | null
+          id?: string
+          kind: string
+          offer_id?: string | null
+          payload?: Json
+          predicted?: number
+          promo_id?: string | null
+          run_id?: string | null
+          shop_id: string
+          status?: string
+          title: string
+          why: string
+        }
+        Update: {
+          cost?: number
+          created_at?: string
+          decided_at?: string | null
+          id?: string
+          kind?: string
+          offer_id?: string | null
+          payload?: Json
+          predicted?: number
+          promo_id?: string | null
+          run_id?: string | null
+          shop_id?: string
+          status?: string
+          title?: string
+          why?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "night_shift_ideas_offer_id_fkey"
+            columns: ["offer_id"]
+            isOneToOne: false
+            referencedRelation: "offers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "night_shift_ideas_promo_id_fkey"
+            columns: ["promo_id"]
+            isOneToOne: false
+            referencedRelation: "stamp_promos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "night_shift_ideas_run_id_fkey"
+            columns: ["run_id"]
+            isOneToOne: false
+            referencedRelation: "night_shift_runs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "night_shift_ideas_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      night_shift_runs: {
+        Row: {
+          id: string
+          notes: Json
+          ran_at: string
+          shop_id: string
+          stats: Json
+        }
+        Insert: {
+          id?: string
+          notes?: Json
+          ran_at?: string
+          shop_id: string
+          stats?: Json
+        }
+        Update: {
+          id?: string
+          notes?: Json
+          ran_at?: string
+          shop_id?: string
+          stats?: Json
+        }
+        Relationships: [
+          {
+            foreignKeyName: "night_shift_runs_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      night_shift_settings: {
+        Row: {
+          allow_birthday: boolean
+          allow_boosts: boolean
+          allow_offers: boolean
+          allow_tuning: boolean
+          enabled: boolean
+          mode: string
+          shop_id: string
+          updated_at: string
+          weekly_budget: number
+        }
+        Insert: {
+          allow_birthday?: boolean
+          allow_boosts?: boolean
+          allow_offers?: boolean
+          allow_tuning?: boolean
+          enabled?: boolean
+          mode?: string
+          shop_id: string
+          updated_at?: string
+          weekly_budget?: number
+        }
+        Update: {
+          allow_birthday?: boolean
+          allow_boosts?: boolean
+          allow_offers?: boolean
+          allow_tuning?: boolean
+          enabled?: boolean
+          mode?: string
+          shop_id?: string
+          updated_at?: string
+          weekly_budget?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "night_shift_settings_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: true
+            referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      night_shift_targets: {
+        Row: {
+          created_at: string
+          held_back: boolean
+          membership_id: string
+          offer_id: string
+        }
+        Insert: {
+          created_at?: string
+          held_back: boolean
+          membership_id: string
+          offer_id: string
+        }
+        Update: {
+          created_at?: string
+          held_back?: boolean
+          membership_id?: string
+          offer_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "night_shift_targets_membership_id_fkey"
+            columns: ["membership_id"]
+            isOneToOne: false
+            referencedRelation: "memberships"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "night_shift_targets_offer_id_fkey"
+            columns: ["offer_id"]
+            isOneToOne: false
+            referencedRelation: "offers"
             referencedColumns: ["id"]
           },
         ]
@@ -217,6 +432,7 @@ export type Database = {
           limit_n: number | null
           min_spend: number | null
           name: string
+          night_shift: boolean
           require_code: boolean
           shop_id: string
           start_time: string | null
@@ -238,6 +454,7 @@ export type Database = {
           limit_n?: number | null
           min_spend?: number | null
           name: string
+          night_shift?: boolean
           require_code?: boolean
           shop_id: string
           start_time?: string | null
@@ -259,6 +476,7 @@ export type Database = {
           limit_n?: number | null
           min_spend?: number | null
           name?: string
+          night_shift?: boolean
           require_code?: boolean
           shop_id?: string
           start_time?: string | null
@@ -334,6 +552,13 @@ export type Database = {
           shop_id: string
           size: string
           style: string
+          tent_back: string | null
+          tent_color: string | null
+          tent_cta: string | null
+          tent_font: string | null
+          tent_headline: string | null
+          tent_scheme: string | null
+          tent_steps: boolean
           updated_at: string
           upload_aspect: number | null
           upload_path: string | null
@@ -352,6 +577,13 @@ export type Database = {
           shop_id: string
           size?: string
           style?: string
+          tent_back?: string | null
+          tent_color?: string | null
+          tent_cta?: string | null
+          tent_font?: string | null
+          tent_headline?: string | null
+          tent_scheme?: string | null
+          tent_steps?: boolean
           updated_at?: string
           upload_aspect?: number | null
           upload_path?: string | null
@@ -370,6 +602,13 @@ export type Database = {
           shop_id?: string
           size?: string
           style?: string
+          tent_back?: string | null
+          tent_color?: string | null
+          tent_cta?: string | null
+          tent_font?: string | null
+          tent_headline?: string | null
+          tent_scheme?: string | null
+          tent_steps?: boolean
           updated_at?: string
           upload_aspect?: number | null
           upload_path?: string | null
@@ -626,6 +865,7 @@ export type Database = {
           created_at: string | null
           hours: string | null
           id: string
+          is_demo: boolean
           is_test: boolean
           name: string
           paused_at: string | null
@@ -638,6 +878,7 @@ export type Database = {
           created_at?: string | null
           hours?: string | null
           id?: string
+          is_demo?: boolean
           is_test?: boolean
           name: string
           paused_at?: string | null
@@ -650,6 +891,7 @@ export type Database = {
           created_at?: string | null
           hours?: string | null
           id?: string
+          is_demo?: boolean
           is_test?: boolean
           name?: string
           paused_at?: string | null
@@ -719,6 +961,7 @@ export type Database = {
           id: string
           multiplier: number
           name: string
+          night_shift: boolean
           shop_id: string
           start_time: string | null
           starts_at: string
@@ -731,6 +974,7 @@ export type Database = {
           id?: string
           multiplier?: number
           name: string
+          night_shift?: boolean
           shop_id: string
           start_time?: string | null
           starts_at: string
@@ -743,6 +987,7 @@ export type Database = {
           id?: string
           multiplier?: number
           name?: string
+          night_shift?: boolean
           shop_id?: string
           start_time?: string | null
           starts_at?: string
@@ -887,6 +1132,7 @@ export type Database = {
         }[]
       }
       claim_invites: { Args: never; Returns: number }
+      cleanup_demo: { Args: never; Returns: undefined }
       complete_transfer: {
         Args: { p_code: string; p_confirmed: number; p_shop_id: string }
         Returns: number
@@ -928,6 +1174,7 @@ export type Database = {
           ref: string
         }[]
       }
+      create_demo_shop: { Args: never; Returns: string }
       day_events: {
         Args: { p_day: string; p_shop_id: string; p_tz?: string }
         Returns: {
@@ -948,6 +1195,17 @@ export type Database = {
           starts_at: string
           visits: number
         }[]
+      }
+      demo_ask_ok: { Args: { p_shop_id: string }; Returns: boolean }
+      demo_visit: {
+        Args: {
+          p_at: string
+          p_bonus?: number
+          p_by: string
+          p_card: string
+          p_n: number
+        }
+        Returns: undefined
       }
       drift_candidates: {
         Args: { p_limit?: number; p_shop_id: string }
@@ -1015,6 +1273,17 @@ export type Database = {
           value: number
         }[]
       }
+      night_shift_all: { Args: never; Returns: number }
+      night_shift_apply_idea: {
+        Args: { p_idea_id: string }
+        Returns: undefined
+      }
+      night_shift_decide: {
+        Args: { p_approve: boolean; p_idea_id: string }
+        Returns: string
+      }
+      night_shift_plan: { Args: { p_shop_id: string }; Returns: string }
+      night_shift_proof: { Args: { p_shop_id: string }; Returns: Json }
       offer_ok: {
         Args: {
           p_card: Database["public"]["Tables"]["memberships"]["Row"]

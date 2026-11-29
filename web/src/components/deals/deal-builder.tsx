@@ -134,6 +134,8 @@ export function DealBuilder({ forecast, initial, note, editId }: { forecast: For
   const close = () => {
     setDraft(null);
     setError(null);
+    // clear ?edit= etc so clicking the same edit again counts as a new link
+    if (window.location.search) router.replace("/business/deals", { scroll: false });
   };
 
   const set = (patch: Partial<Draft>) => setDraft((d) => (d ? { ...d, ...patch } : d));

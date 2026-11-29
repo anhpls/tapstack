@@ -46,6 +46,13 @@ export function OfferBuilder({ shopName, initial, editId }: { shopName: string; 
   const auto = o ? describeOffer(o) : "";
   const name = o && nameEdited ? o.name : auto;
 
+  // clear ?editOffer= etc so clicking the same edit again counts as a new link
+  const close = () => {
+    setO(null);
+    setError(null);
+    if (window.location.search) router.replace("/business/deals", { scroll: false });
+  };
+
   const submit = () =>
     o &&
     start(async () => {
@@ -82,11 +89,11 @@ export function OfferBuilder({ shopName, initial, editId }: { shopName: string; 
 
       {o && (
         <div className="fixed inset-0 z-30 flex justify-end">
-          <button aria-label="Close" onClick={() => setO(null)} className="flex-1 bg-ink/20" />
+          <button aria-label="Close" onClick={close} className="flex-1 bg-ink/20" />
           <aside aria-label="Offer builder" className="flex w-[520px] max-w-full animate-rise flex-col gap-[18px] overflow-y-auto border-l border-line bg-white px-6 py-5 shadow-[-18px_0_40px_rgba(30,43,42,0.10)]">
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-bold">{editId ? "Edit offer" : "New offer"}</h2>
-              <button type="button" aria-label="Close" onClick={() => setO(null)} className="flex size-9 items-center justify-center rounded-[10px] hover:bg-hover"><X className="size-[18px]" /></button>
+              <button type="button" aria-label="Close" onClick={close} className="flex size-9 items-center justify-center rounded-[10px] hover:bg-hover"><X className="size-[18px]" /></button>
             </div>
 
             <div className="flex flex-col gap-2">

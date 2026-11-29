@@ -169,6 +169,8 @@ async function Deals({ searchParams }: { searchParams: PageProps<"/business/deal
 
       {canEdit ? (
         <DealKind
+          // start over on each edit link, so an earlier pick of offers can't hide the boost being edited
+          key={`${str("edit")}|${str("editOffer")}|${str("again")}|${str("from")}`}
           initialKind={planOffer || editOffer ? "offer" : "boost"}
           points={kind.points}
           boosts={<DealBuilder key={str("edit") || str("again") || str("start") || "builder"} forecast={forecast} initial={initial} note={note} editId={editing?.id} />}

@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { Sidebar } from "@/components/layout/sidebar";
 import { BackToTop } from "@/components/layout/back-to-top";
 import { PausedBanner } from "@/components/layout/paused-banner";
+import { DemoBanner } from "@/components/layout/demo-banner";
 import { getStaffShops, getCurrentShop, getMe } from "@/lib/auth";
 
 export default function BusinessLayout({ children }: LayoutProps<"/business">) {
@@ -26,9 +27,10 @@ async function StaffGate({ children }: { children: React.ReactNode }) {
       <Sidebar
         shops={shops}
         currentId={current.id}
-        me={{ name: me.name ?? me.email, role: current.role }}
+        me={{ name: me.name ?? (me.email || "Guest"), role: current.role }}
       />
       <main className="min-w-0 flex-1 px-8 pb-10 pt-7">
+        {current.isDemo && <DemoBanner />}
         {current.pausedAt && (
           <PausedBanner since={current.pausedAt} tz={current.timezone} canResume={current.role === "owner"} />
         )}

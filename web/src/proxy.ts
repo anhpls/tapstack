@@ -30,6 +30,8 @@ export async function proxy(request: NextRequest) {
   const signedIn = !!data?.claims;
 
   const onLogin = request.nextUrl.pathname.startsWith("/login");
+  const onDemo = request.nextUrl.pathname === "/demo";
+  if (onDemo) return response; // the demo signs you in as a guest itself
 
   // signed out people get sent to login, and come back to where they were headed
   if (!signedIn && !onLogin) {

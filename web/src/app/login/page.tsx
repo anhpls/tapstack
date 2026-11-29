@@ -132,6 +132,18 @@ function Login() {
         {error && (
           <p className="mt-4 text-sm font-semibold text-[#9A4A38]">{error}</p>
         )}
+
+        {/* recruiters and the curious can look around without an account */}
+        <a
+          href="/demo"
+          className="mt-6 flex items-center justify-between rounded-xl bg-[#ECEFEA] px-4 py-3 text-sm hover:bg-[#E2E7E0]"
+        >
+          <span>
+            <b className="block text-[#1E2B2A]">Just looking?</b>
+            <span className="text-[#6E7772]">Open a demo café full of sample data</span>
+          </span>
+          <span aria-hidden className="text-lg text-[#1E2B2A]">→</span>
+        </a>
       </div>
     </main>
   );

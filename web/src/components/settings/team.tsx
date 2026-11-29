@@ -56,16 +56,16 @@ export function Team({
               className="flex items-center gap-3 border-t border-[#EFEDE7] px-5 py-3 first:border-t-0"
             >
               <span className="flex size-[34px] shrink-0 items-center justify-center rounded-full bg-blue-soft text-[13px] font-bold text-blue-ink">
-                {(m.name ?? m.email).charAt(0).toUpperCase()}
+                {(m.name ?? m.email ?? "Guest").charAt(0).toUpperCase()}
               </span>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-semibold">
-                  {m.name ?? m.email}{" "}
+                  {m.name ?? m.email ?? "Guest (demo)"}{" "}
                   {m.is_you && (
                     <span className="font-normal text-[#6E7772]">(you)</span>
                   )}
                 </p>
-                {m.name && (
+                {m.name && m.email && (
                   <p className="truncate text-xs text-[#6E7772]">{m.email}</p>
                 )}
               </div>

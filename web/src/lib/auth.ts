@@ -12,6 +12,7 @@ export type StaffShop = {
   role: Database["public"]["Enums"]["shop_role"]; // from db so stays in sync
   timezone: string; // the shop's own clock, like America/Los_Angeles
   pausedAt: string | null; // set while the owner has the card paused
+  isDemo: boolean; // a sandbox shop full of sample data
 };
 
 // who's signed in, and which shops they work at
@@ -26,7 +27,7 @@ export const getStaffShops = cache(async (): Promise<StaffShop[]> => {
   // rls only lets you read your own rows here, so this can't leak other people's shops
   const { data: rows, error } = await supabase
     .from("shop_members")
-    .select("role, shops(id, name, timezone, paused_at)")
+    .select("role, shops(id, name, timezone, paused_at, is_demo)")
     .eq("user_id", userId);
 
   if (error) throw error;
@@ -39,6 +40,7 @@ export const getStaffShops = cache(async (): Promise<StaffShop[]> => {
             name: r.shops.name,
             timezone: r.shops.timezone,
             pausedAt: r.shops.paused_at,
+            isDemo: r.shops.is_demo,
             role: r.role as StaffShop["role"],
           },
         ] // db check only allows these 3
