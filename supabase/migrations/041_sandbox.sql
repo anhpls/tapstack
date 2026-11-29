@@ -192,6 +192,9 @@ begin
   perform demo_visit(v_card, v_me, now() - interval '9 days', 1);
   perform demo_visit(v_card, v_me, now() - interval '5 days', 2);
   perform demo_visit(v_card, v_me, now() - interval '2 days', 1);
+  -- tag it so it's easy to find in customers
+  insert into member_profiles (membership_id, tags, note, updated_by)
+  values (v_card, array['You'], 'This is your own card. Try stamping it at the Counter.', v_me);
 
   -- night shift on, with last night's notes ready to read
   insert into night_shift_settings (shop_id, enabled, mode, weekly_budget) values (v_shop, true, 'suggest', 40);

@@ -30,7 +30,7 @@ async function StaffGate({ children }: { children: React.ReactNode }) {
         me={{ name: me.name ?? (me.email || "Guest"), role: current.role }}
       />
       <main className="min-w-0 flex-1 px-8 pb-10 pt-7">
-        {current.isDemo && <DemoBanner />}
+        {current.isDemo && <DemoBanner shopId={current.id} userId={me.id} />}
         {current.pausedAt && (
           <PausedBanner since={current.pausedAt} tz={current.timezone} canResume={current.role === "owner"} />
         )}

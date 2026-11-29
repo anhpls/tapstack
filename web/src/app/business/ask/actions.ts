@@ -95,7 +95,8 @@ export async function askShop(question: string): Promise<AskResult> {
   const q = question.trim().slice(0, 300);
   if (!q) return { error: "Type a question first." };
   if (!process.env.ANTHROPIC_API_KEY) {
-    return { error: "Ask isn't set up yet. Add ANTHROPIC_API_KEY to the server environment to turn it on." };
+    // no key = ask is switched off. say so plainly instead of sounding broken
+    return { error: "Ask is paused for now while Tapstack is in alpha. It's coming back soon." };
   }
 
   const shop = await getCurrentShop();
