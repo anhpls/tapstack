@@ -58,8 +58,21 @@ body {
   @apply bg-paper text-ink antialiased;
 }
 
+/* in page links (#plan, #rewards...) glide instead of jumping */
+html {
+  scroll-behavior: smooth;
+}
+
+/* leave a little room above a section you jump to */
+[id] {
+  scroll-margin-top: 24px;
+}
+
 /* respect people who turn motion off */
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
   .animate-rise,
   .animate-draw {
     animation: none;

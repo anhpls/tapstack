@@ -21,8 +21,8 @@ async function Rewards() {
     .maybeSingle();
 
   return (
-    <div className="mx-auto max-w-6xl">
-      <h1 className="text-3xl font-bold tracking-tight text-[#1E2B2A]">
+    <div className="max-w-[1600px]">
+      <h1 className="text-2xl font-bold tracking-tight text-[#1E2B2A]">
         Rewards
       </h1>
       <p className="mt-1 text-sm text-[#6E7772]">

@@ -60,13 +60,13 @@ async function Customers({
   };
 
   return (
-    <div className="mx-auto max-w-6xl">
+    <div className="max-w-[1600px]">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-sm font-semibold text-[#6E7772]">
             {customers.length} members
           </p>
-          <h1 className="text-3xl font-bold tracking-tight text-[#1E2B2A]">
+          <h1 className="text-2xl font-bold tracking-tight text-[#1E2B2A]">
             Customers
           </h1>
         </div>

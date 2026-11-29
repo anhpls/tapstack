@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { Sidebar } from "@/components/sidebar";
+import { BackToTop } from "@/components/back-to-top";
 import { getStaffShops, getCurrentShop, getMe } from "@/lib/auth";
 
 export default function BusinessLayout({ children }: LayoutProps<"/business">) {
@@ -26,7 +27,8 @@ async function StaffGate({ children }: { children: React.ReactNode }) {
         currentId={current.id}
         me={{ name: me.name ?? me.email, role: current.role }}
       />
-      <main className="min-w-0 flex-1 px-10 pb-12 pt-8">{children}</main>
+      <main className="min-w-0 flex-1 px-8 pb-10 pt-7">{children}</main>
+      <BackToTop />
     </div>
   );
 }

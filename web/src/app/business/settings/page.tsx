@@ -37,8 +37,8 @@ async function Settings() {
   ]);
 
   return (
-    <div className="mx-auto max-w-6xl">
-      <h1 className="text-3xl font-bold tracking-tight text-[#1E2B2A]">
+    <div className="max-w-[1600px]">
+      <h1 className="text-2xl font-bold tracking-tight text-[#1E2B2A]">
         Settings
       </h1>
       <h2 className="mt-8 text-xs font-bold uppercase tracking-wide text-[#6E7772]">

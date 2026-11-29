@@ -83,8 +83,8 @@ async function Deals() {
     "rounded-full border border-[#E6E3DC] px-3.5 py-1.5 text-xs font-bold hover:border-[#1E2B2A]";
 
   return (
-    <div className="mx-auto max-w-6xl">
-      <h1 className="text-3xl font-bold tracking-tight text-[#1E2B2A]">
+    <div className="max-w-[1600px]">
+      <h1 className="text-2xl font-bold tracking-tight text-[#1E2B2A]">
         Deals
       </h1>
       <p className="mt-1 text-sm text-[#6E7772]">

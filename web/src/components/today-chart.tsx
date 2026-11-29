@@ -2,7 +2,7 @@ import type { HourRow } from "@/lib/analytics";
 import { hourLabel } from "@/lib/tz";
 
 const W = 1000;
-const H = 220;
+const H = 115; // short and wide so it doesnt eat the page
 
 // today's running total vs the usual range for this weekday, plus where today is headed
 export function TodayChart({ rows, now }: { rows: HourRow[]; now: number }) {
@@ -50,15 +50,15 @@ export function TodayChart({ rows, now }: { rows: HourRow[]; now: number }) {
   for (let h = Math.ceil(start); h <= end; h += 2) ticks.push(h);
 
   return (
-    <section aria-label="Today versus a typical day" className="flex flex-col gap-4 rounded-[18px] border border-line bg-white px-7 pb-5 pt-6">
+    <section aria-label="Today versus a typical day" className="flex flex-col gap-4 rounded-[18px] border border-line bg-white px-5 pb-3.5 pt-4">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-col gap-1.5">
-          <p className="text-[13px] font-bold uppercase tracking-wider text-muted">Today so far</p>
+          <p className="text-xs font-bold uppercase tracking-wider text-muted">Today so far</p>
           <p className="flex items-baseline gap-3">
-            <span className="text-6xl font-extrabold leading-none tracking-tighter tabular-nums">{todayTotal}</span>
-            <span className="text-lg font-semibold text-muted">visit{todayTotal === 1 ? "" : "s"}</span>
+            <span className="text-4xl font-extrabold leading-none tracking-tighter tabular-nums">{todayTotal}</span>
+            <span className="text-base font-semibold text-muted">visit{todayTotal === 1 ? "" : "s"}</span>
           </p>
-          <p className={`text-base font-semibold ${ahead === null ? "text-muted" : ahead >= 0 ? "text-sage-ink" : "text-rose-ink"}`}>
+          <p className={`text-sm font-semibold ${ahead === null ? "text-muted" : ahead >= 0 ? "text-sage-ink" : "text-rose-ink"}`}>
             {ahead === null
               ? "Not enough history yet to compare this hour"
               : `${Math.abs(Math.round(ahead * 100))}% ${ahead >= 0 ? "ahead of" : "behind"} a typical day at this hour`}
@@ -79,7 +79,7 @@ export function TodayChart({ rows, now }: { rows: HourRow[]; now: number }) {
         <line x1={head[0]} x2={head[0]} y1={8} y2={H - 10} className="stroke-line" strokeWidth={1.5} strokeDasharray="3 4" />
         <circle cx={head[0]} cy={head[1]} r={6} className="fill-ink stroke-white" strokeWidth={3} />
         {ticks.map((h) => (
-          <text key={h} x={x(h)} y={H + 16} textAnchor="middle" className="fill-muted text-[13px] font-semibold">
+          <text key={h} x={x(h)} y={H + 16} textAnchor="middle" className="fill-muted text-[12px] font-semibold">
             {hourLabel(h % 24)}
           </text>
         ))}

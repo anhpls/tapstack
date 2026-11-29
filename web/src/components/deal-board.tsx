@@ -42,11 +42,11 @@ export function DealBoard({ deals, compact }: { deals: DealResult[]; compact?: b
   const shown = compact ? ranked.slice(0, 3) : ranked;
 
   return (
-    <section id="deals" aria-label="Which deal worked best" className="flex flex-col gap-4 rounded-[18px] border border-line bg-white px-6 py-5">
+    <section id="deals" aria-label="Which deal worked best" className="flex flex-col gap-4 rounded-[18px] border border-line bg-white px-5 py-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-[13px] font-bold uppercase tracking-wider text-muted">{compact ? "Best deals" : "Deal leaderboard"}</p>
-          <h2 className="mt-1 text-xl font-bold tracking-tight">Which deal worked best</h2>
+          <p className="text-xs font-bold uppercase tracking-wider text-muted">{compact ? "Best deals" : "Deal leaderboard"}</p>
+          <h2 className="mt-1 text-base font-bold tracking-tight">Which deal worked best</h2>
           <p className="mt-1 text-sm text-muted">Each deal vs the same days and hours in the 4 weeks before it.</p>
         </div>
         {!compact && deals.length > 1 && (

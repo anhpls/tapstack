@@ -20,10 +20,10 @@ export function LiveActivity({ items, seeAll }: { items: FeedItem[]; seeAll?: st
   };
 
   return (
-    <section aria-label="Live activity" className="flex flex-col rounded-[18px] border border-line bg-white px-6 py-5">
+    <section aria-label="Live activity" className="flex flex-col rounded-[18px] border border-line bg-white px-5 py-4">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <h2 className="text-xl font-bold tracking-tight">Live activity</h2>
+          <h2 className="text-base font-bold tracking-tight">Live activity</h2>
           <span className="flex items-center gap-2 rounded-full bg-sage-soft px-2.5 py-1 text-xs font-bold text-sage-ink">
             {/* ping = tailwind's built in pulse ring */}
             <span className="relative flex h-2 w-2">
@@ -47,12 +47,12 @@ export function LiveActivity({ items, seeAll }: { items: FeedItem[]; seeAll?: st
             const Icon = d.icon;
             return (
               // new ids mount fresh, so only brand new rows play the rise animation
-              <li key={item.id} className="flex animate-rise items-center gap-3.5 border-t border-line-soft py-3">
-                <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] ${d.tint}`}>
-                  <Icon className={`h-[17px] w-[17px] ${d.ink}`} strokeWidth={2.2} />
+              <li key={item.id} className="flex animate-rise items-center gap-3.5 border-t border-line-soft py-2.5">
+                <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] ${d.tint}`}>
+                  <Icon className={`h-4 w-4 ${d.ink}`} strokeWidth={2.2} />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="text-[15px] font-semibold">
+                  <p className="text-sm font-semibold">
                     {d.text} <span className="font-mono text-muted">{item.member_number}</span>
                   </p>
                   <p className="text-xs text-muted">{d.detail}</p>

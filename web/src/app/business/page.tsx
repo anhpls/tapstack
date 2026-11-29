@@ -121,11 +121,11 @@ async function Overview({
   });
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-6">
+    <div className="flex max-w-[1600px] flex-col gap-5">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-sm font-semibold text-muted">{today}</p>
-          <h1 className="mt-1.5 text-3xl font-bold tracking-tight">Overview</h1>
+          <h1 className="mt-1.5 text-2xl font-bold tracking-tight">Overview</h1>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
@@ -171,13 +171,13 @@ async function Overview({
         {kpis.map((k) => (
           <div
             key={k.label}
-            className="flex flex-col gap-2 rounded-2xl border border-line bg-white px-[22px] py-5"
+            className="flex flex-col gap-2 rounded-2xl border border-line bg-white px-5 py-4"
           >
             <p className="flex items-center gap-2 text-sm font-semibold text-muted">
               <span className={`h-2 w-2 rounded-full ${k.dot}`} />
               {k.label}
             </p>
-            <p className="text-[32px] font-bold tracking-tight tabular-nums">
+            <p className="text-2xl font-bold tracking-tight tabular-nums">
               {k.value}
             </p>
             <p className={`text-[13px] font-bold ${toneClass[k.tone]}`}>

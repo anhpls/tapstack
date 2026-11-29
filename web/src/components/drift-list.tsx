@@ -6,10 +6,10 @@ export function DriftList({ items, limit, seeAll }: { items: DriftRow[]; limit?:
   const shown = limit ? items.slice(0, limit) : items;
 
   return (
-    <section id="drift" aria-label="Regulars drifting away" className="flex flex-col gap-3 rounded-[18px] border border-line bg-white px-6 py-5">
+    <section id="drift" aria-label="Regulars drifting away" className="flex flex-col gap-3 rounded-[18px] border border-line bg-white px-5 py-4">
       <div>
-        <p className="text-[13px] font-bold uppercase tracking-wider text-muted">Drifting away</p>
-        <h2 className="mt-1 text-xl font-bold tracking-tight">
+        <p className="text-xs font-bold uppercase tracking-wider text-muted">Drifting away</p>
+        <h2 className="mt-1 text-base font-bold tracking-tight">
           {items.length ? `${items.length} regular${items.length === 1 ? " is" : "s are"} overdue` : "Your regulars are on track"}
         </h2>
       </div>

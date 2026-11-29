@@ -45,11 +45,11 @@ export function DayReplay({ events, label }: { events: DayEvent[]; label: string
   const pos = (h: number) => `${((h - START) / (END - START)) * 100}%`;
 
   return (
-    <section aria-label="Replay a day" className="flex flex-col gap-4 rounded-[18px] border border-line bg-white px-6 py-5">
+    <section aria-label="Replay a day" className="flex flex-col gap-4 rounded-[18px] border border-line bg-white px-5 py-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-[13px] font-bold uppercase tracking-wider text-muted">Replay</p>
-          <h2 className="mt-1 text-xl font-bold tracking-tight">{label}, minute by minute</h2>
+          <p className="text-xs font-bold uppercase tracking-wider text-muted">Replay</p>
+          <h2 className="mt-1 text-base font-bold tracking-tight">{label}, minute by minute</h2>
         </div>
         <span className="font-mono text-[15px] font-semibold tabular-nums">{clock} · {seen} visits</span>
       </div>
@@ -57,7 +57,7 @@ export function DayReplay({ events, label }: { events: DayEvent[]; label: string
       {events.length === 0 ? (
         <p className="rounded-xl bg-paper py-8 text-center text-sm text-muted">Nothing happened at the counter that day.</p>
       ) : (
-        <div className="relative h-24 overflow-hidden rounded-xl bg-paper">
+        <div className="relative h-20 overflow-hidden rounded-xl bg-paper">
           {dots.map((d, i) => (
             <span
               key={i}

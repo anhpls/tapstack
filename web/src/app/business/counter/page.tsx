@@ -5,10 +5,10 @@ import { TransferVerify } from "@/components/transfer-verify";
 
 export default function CounterPage() {
   return (
-    <div className="mx-auto max-w-6xl">
+    <div className="max-w-[1600px]">
       <Suspense
         fallback={
-          <h1 className="text-3xl font-bold tracking-tight">Counter</h1>
+          <h1 className="text-2xl font-bold tracking-tight">Counter</h1>
         }
       >
         <Heading />
@@ -32,7 +32,7 @@ async function Heading() {
   const shop = await getCurrentShop();
   return (
     <>
-      <h1 className="text-3xl font-bold tracking-tight text-[#1E2B2A]">
+      <h1 className="text-2xl font-bold tracking-tight text-[#1E2B2A]">
         Counter
       </h1>
       <p className="mt-1 text-sm text-[#6E7772]">Stamping at {shop.name}</p>

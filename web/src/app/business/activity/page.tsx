@@ -82,7 +82,7 @@ async function Activity({ searchParams }: { searchParams: PageProps<"/business/a
   ];
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-5">
+    <div className="flex max-w-[1600px] flex-col gap-5">
       {/* realtime: new events show up without a refresh */}
       <LiveUpdates />
 
@@ -93,7 +93,7 @@ async function Activity({ searchParams }: { searchParams: PageProps<"/business/a
 
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Activity</h1>
+          <h1 className="text-2xl font-bold tracking-tight">Activity</h1>
           <p className="mt-1.5 text-sm text-muted">Everything that happened at your counter, newest first</p>
         </div>
         <CustomerSearch />
@@ -106,7 +106,7 @@ async function Activity({ searchParams }: { searchParams: PageProps<"/business/a
           return (
             <div key={g.kind} className="flex items-center gap-3 rounded-[14px] border border-line bg-white px-4 py-3.5">
               <span className={`flex h-9 w-9 items-center justify-center rounded-[10px] ${d.tint}`}>
-                <Icon className={`h-[17px] w-[17px] ${d.ink}`} strokeWidth={2.2} />
+                <Icon className={`h-4 w-4 ${d.ink}`} strokeWidth={2.2} />
               </span>
               <div>
                 <p className="text-[22px] font-extrabold tabular-nums">{todays.filter((i) => i.kind === g.kind).length}</p>
@@ -144,7 +144,7 @@ async function Activity({ searchParams }: { searchParams: PageProps<"/business/a
           groups.map((g) => (
             <div key={g.date}>
               <div className="flex items-baseline justify-between gap-3 px-6 pb-2 pt-4">
-                <h2 className="text-[13px] font-bold uppercase tracking-wider text-muted">{dayLabel(g.date)}</h2>
+                <h2 className="text-xs font-bold uppercase tracking-wider text-muted">{dayLabel(g.date)}</h2>
                 <span className="text-xs text-muted">{g.rows.filter((r) => r.kind === "stamp").length} visits</span>
               </div>
               <ul>
@@ -153,11 +153,11 @@ async function Activity({ searchParams }: { searchParams: PageProps<"/business/a
                   const Icon = d.icon;
                   return (
                     <li key={item.id} className="flex animate-rise items-center gap-3.5 border-t border-line-soft px-6 py-3 hover:bg-[#F9F8F5]">
-                      <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] ${d.tint}`}>
-                        <Icon className={`h-[17px] w-[17px] ${d.ink}`} strokeWidth={2.2} />
+                      <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] ${d.tint}`}>
+                        <Icon className={`h-4 w-4 ${d.ink}`} strokeWidth={2.2} />
                       </span>
                       <div className="min-w-0 flex-1">
-                        <p className="text-[15px] font-semibold">
+                        <p className="text-sm font-semibold">
                           {d.text}{" "}
                           <Link href={`/business/customers?q=${encodeURIComponent(item.member_number)}`} className="font-mono text-ink-soft underline decoration-[#D5D9D2] underline-offset-[3px] hover:text-ink">
                             {item.member_number}

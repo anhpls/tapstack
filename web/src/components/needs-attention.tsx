@@ -84,7 +84,7 @@ function Card(p: {
             {p.icon}
           </span>
           <div>
-            <p className="text-[15px] font-bold">
+            <p className="text-sm font-bold">
               {p.title} ·{" "}
               <span className="font-mono tracking-wider">{p.code}</span>
             </p>

@@ -13,9 +13,9 @@ import { DayReplay } from "@/components/day-replay";
 const SCALE = ["#F1F4F1", "#DCE5DF", "#C9D6CF", "#A9BFB3", "#8FA89B", "#5E7F6E"];
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
-const card = "flex flex-col gap-4 rounded-[18px] border border-line bg-white px-6 py-5";
-const kicker = "text-[13px] font-bold uppercase tracking-wider text-muted";
-const title = "mt-1 text-xl font-bold tracking-tight";
+const card = "flex flex-col gap-4 rounded-[18px] border border-line bg-white px-5 py-4";
+const kicker = "text-xs font-bold uppercase tracking-wider text-muted";
+const title = "mt-1 text-base font-bold tracking-tight";
 const pct = (a: number, b: number) => (b > 0 ? Math.round((a / b) * 100) : 0);
 
 export default function InsightsPage({ searchParams }: PageProps<"/business/insights">) {
@@ -44,11 +44,11 @@ async function Insights({ searchParams }: { searchParams: PageProps<"/business/i
   ]);
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-6">
+    <div className="flex max-w-[1600px] flex-col gap-5">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-sm font-semibold text-muted">{data.loop.joined} members · last 90 days and more</p>
-          <h1 className="mt-1.5 text-3xl font-bold tracking-tight">Insights</h1>
+          <h1 className="mt-1.5 text-2xl font-bold tracking-tight">Insights</h1>
         </div>
         <nav aria-label="Jump to" className="flex flex-wrap gap-2">
           {[["#plan", "Plan a deal"], ["#people", "Customers"], ["#rewards", "Rewards"], ["#timing", "Timing"]].map(([href, label]) => (
@@ -166,7 +166,7 @@ function Groups({ customers }: { customers: Awaited<ReturnType<typeof getCustome
           {[["Share of members", "n", total], ["Share of visits", "v", visits]].map(([label, key, of]) => (
             <div key={label as string} className="flex flex-col gap-1.5">
               <p className="text-xs font-bold text-muted">{label}</p>
-              <div className="flex h-[30px] gap-0.5 overflow-hidden rounded-lg">
+              <div className="flex h-5 gap-0.5 overflow-hidden rounded-md">
                 {groups.map((g) => (
                   <span
                     key={g.name}
@@ -184,7 +184,7 @@ function Groups({ customers }: { customers: Awaited<ReturnType<typeof getCustome
                   <span className="h-2.5 w-2.5 rounded-[3px]" style={{ background: groupColor[g.name] }} />
                   {g.name}
                 </span>
-                <span className="text-[22px] font-extrabold tabular-nums">{g.n}</span>
+                <span className="text-lg font-extrabold tabular-nums">{g.n}</span>
                 <span className="text-xs text-muted">{groupRule[g.name]}</span>
               </div>
             ))}
@@ -255,8 +255,8 @@ function Loop({ loop }: { loop: InsightsData["loop"] }) {
             <span className="font-bold">{s.label}</span>
             <span className="tabular-nums text-ink-soft"><strong className="text-ink">{s.n}</strong>{s.of && ` · ${s.of}`}</span>
           </div>
-          <div className="h-[30px] overflow-hidden rounded-lg bg-[#F1F4F1]">
-            <div className="h-full rounded-lg" style={{ width: `${pct(s.n, loop.joined)}%`, background: s.color }} />
+          <div className="h-5 overflow-hidden rounded-md bg-[#F1F4F1]">
+            <div className="h-full rounded-md" style={{ width: `${pct(s.n, loop.joined)}%`, background: s.color }} />
           </div>
         </div>
       ))}
@@ -291,16 +291,16 @@ function RewardHealth({ rewards: r, stall }: { rewards: InsightsData["rewards"];
       </div>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {tiles.map((t) => (
-          <div key={t.label} className="flex flex-col gap-1.5 rounded-[14px] bg-paper px-[18px] py-4">
+          <div key={t.label} className="flex flex-col gap-1.5 rounded-[14px] bg-paper px-4 py-3">
             <span className="text-[13px] font-semibold text-muted">{t.label}</span>
-            <span className="text-3xl font-extrabold tracking-tight tabular-nums">{t.value}</span>
+            <span className="text-xl font-extrabold tracking-tight tabular-nums">{t.value}</span>
             <span className="text-[13px] leading-snug text-ink-soft">{t.note}</span>
           </div>
         ))}
       </div>
       <div className="flex flex-col gap-2">
         <p className="text-[13px] font-bold">Where cards stall</p>
-        <div className="flex h-[120px] items-end gap-1.5 border-b border-line pb-0.5">
+        <div className="flex h-16 items-end gap-1.5 border-b border-line pb-0.5">
           {counts.map((n, i) => (
             <span
               key={i}
@@ -362,7 +362,7 @@ function Row({ c, now }: { c: InsightsData["cohorts"][number]; now: number }) {
           <span
             key={k}
             title={`${v}% of the ${c.size} who joined came in week ${k}`}
-            className="flex h-[26px] items-center justify-center rounded text-[10px] font-bold"
+            className="flex h-5 items-center justify-center rounded text-[10px] font-bold"
             style={{ background: SCALE[lvl], color: lvl >= 4 ? "#fff" : "#1E2B2A" }}
           >
             {v}%
@@ -388,7 +388,7 @@ function Forecast({ week, today }: { week: InsightsData["week"]; today: number }
           {busiest.avg > 0 ? `Plan staff and stock. ${DAYS[busiest.dow - 1]} should be your busiest day.` : "Builds once you have a few weeks of visits."}
         </p>
       </div>
-      <div className="flex h-[200px] items-end gap-3.5 border-b border-line pb-0.5">
+      <div className="flex h-[110px] items-end gap-3.5 border-b border-line pb-0.5">
         {rows.map((r) => (
           <div key={r.dow} title={`${DAYS[r.dow - 1]}: about ${Math.round(r.avg)} visits (${r.low} to ${r.high})`} className="flex h-full flex-1 flex-col items-center justify-end gap-1.5">
             <span className="text-[13px] font-bold tabular-nums">{Math.round(r.avg)}</span>
@@ -434,7 +434,7 @@ function Rhythm({ gaps }: { gaps: InsightsData["gaps"] }) {
         <h2 className={title}>{median === null ? "Not enough repeat visits yet" : `People usually come back within ${Math.max(1, median)} day${median === 1 ? "" : "s"}`}</h2>
         <p className="mt-1 text-sm text-muted">Days between one visit and the next</p>
       </div>
-      <div className="flex h-[140px] items-end gap-1.5 border-b border-line pb-0.5">
+      <div className="flex h-20 items-end gap-1.5 border-b border-line pb-0.5">
         {counts.map((c, i) => (
           <span key={c.label} title={`${pct(c.n, total)}% of return visits after ${c.label} days`} className={`flex-1 rounded-t-md ${i >= 6 ? "bg-sand" : "bg-blue"}`} style={{ height: `${(c.n / max) * 100}%` }} />
         ))}
@@ -478,7 +478,7 @@ function Heatmap({ heat }: { heat: InsightsData["heat"] }) {
                   <span
                     key={h}
                     title={`${d} ${hourLabel(h)} · ${n} visits`}
-                    className="h-[30px] rounded-[5px] hover:outline-2 hover:outline-ink"
+                    className="h-5 rounded-[4px] hover:outline-2 hover:outline-ink"
                     style={{ background: SCALE[Math.min(5, Math.floor((n / max) * 5.99))] }}
                   />
                 );
