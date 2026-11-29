@@ -17,6 +17,7 @@ type Member = {
   email: string;
   role: Role;
   is_you: boolean;
+  stamps_30d?: number;
 };
 type Invite = { id: string; email: string; role: Role };
 
@@ -52,16 +53,27 @@ export function Team({
           return (
             <li
               key={m.user_id}
-              className="flex items-center justify-between gap-4 border-t border-[#EFEDE7] px-6 py-3.5 first:border-t-0"
+              className="flex items-center gap-3 border-t border-[#EFEDE7] px-5 py-3 first:border-t-0"
             >
-              <p className="truncate text-sm font-semibold">
-                {m.name ?? m.email}{" "}
-                {m.is_you && (
-                  <span className="font-normal text-[#6E7772]">(you)</span>
+              <span className="flex size-[34px] shrink-0 items-center justify-center rounded-full bg-blue-soft text-[13px] font-bold text-blue-ink">
+                {(m.name ?? m.email).charAt(0).toUpperCase()}
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-semibold">
+                  {m.name ?? m.email}{" "}
+                  {m.is_you && (
+                    <span className="font-normal text-[#6E7772]">(you)</span>
+                  )}
+                </p>
+                {m.name && (
+                  <p className="truncate text-xs text-[#6E7772]">{m.email}</p>
                 )}
-              </p>
-              {m.name && (
-                <p className="truncate text-xs text-[#6E7772]">{m.email}</p>
+              </div>
+              {/* how busy each person has been at the counter */}
+              {m.stamps_30d !== undefined && (
+                <span className="whitespace-nowrap text-xs text-[#6E7772] tabular-nums">
+                  {m.role === "owner" && m.stamps_30d === 0 ? "—" : `${m.stamps_30d} stamps this month`}
+                </span>
               )}
               <div className="flex items-center gap-2">
                 {isOwner ? (
@@ -78,7 +90,7 @@ export function Team({
                     <option value="staff">Staff</option>
                   </select>
                 ) : (
-                  <span className="text-sm capitalize text-[#4E5A55]">
+                  <span className="rounded-full bg-[#F1F4F1] px-2.5 py-1 text-xs font-bold capitalize text-ink-soft">
                     {m.role}
                   </span>
                 )}

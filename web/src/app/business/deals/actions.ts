@@ -6,6 +6,8 @@ import { createClient } from "@/lib/supabase/server";
 
 export type DealState = { error?: string; saved?: boolean };
 
+const AUDIENCES = ["everyone", "new", "drifting"] as const;
+
 export async function addDeal(_prev: DealState, form: FormData): Promise<DealState> {
   const shop = await getCurrentShop();
   if (shop.role === "staff") return { error: "Only owners and managers can add deals." };
@@ -14,18 +16,33 @@ export async function addDeal(_prev: DealState, form: FormData): Promise<DealSta
   const multiplier = Number(form.get("multiplier"));
   const startsAt = String(form.get("starts_at") ?? "");
   const endsAt = String(form.get("ends_at") ?? "");
+  // repeating deals: weekdays (1 = mon) and optional hours, like "tue + wed, 2 to 5 pm"
+  const days = String(form.get("days") ?? "").split(",").map(Number).filter((d) => d >= 1 && d <= 7);
+  const from = String(form.get("start_time") ?? "");
+  const until = String(form.get("end_time") ?? "");
+  const audience = String(form.get("audience") ?? "everyone");
 
-  if (!name) return { error: "Give the deal a name." };
+  if (!name || name.length > 60) return { error: "Give the deal a name (up to 60 characters)." };
   if (![2, 3, 4, 5].includes(multiplier)) return { error: "Pick 2x to 5x." };
-  if (!startsAt || !endsAt) return { error: "Pick a start and an end." };
+  if (!startsAt || !endsAt) return { error: "Pick when it starts and ends." };
   if (new Date(endsAt) <= new Date(startsAt)) return { error: "The end has to be after the start." };
   if (new Date(endsAt) <= new Date()) return { error: "That deal would already be over." };
+  if ((from && !until) || (!from && until) || (from && until && from >= until)) return { error: "The daily hours need a start before the end." };
+  if (!AUDIENCES.includes(audience as (typeof AUDIENCES)[number])) return { error: "Pick who it's for." };
 
   const supabase = await createClient();
   // unlike update, a blocked insert DOES throw an rls error, so no row check needed
-  const { error } = await supabase
-    .from("stamp_promos")
-    .insert({ shop_id: shop.id, name, multiplier, starts_at: startsAt, ends_at: endsAt });
+  const { error } = await supabase.from("stamp_promos").insert({
+    shop_id: shop.id,
+    name,
+    multiplier,
+    starts_at: startsAt,
+    ends_at: endsAt,
+    days_of_week: days.length && days.length < 7 ? days : null, // every day = no filter
+    start_time: from || null,
+    end_time: until || null,
+    audience,
+  });
 
   if (error) return { error: error.message };
   revalidatePath("/business/deals");

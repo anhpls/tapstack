@@ -31,16 +31,17 @@ async function Insights({ searchParams }: { searchParams: PageProps<"/business/i
   const replayToday = sp.replay === "today";
 
   const shop = await getCurrentShop();
-  const clock = shopClock();
+  const tz = shop.timezone;
+  const clock = shopClock(new Date(), tz);
   // yesterday in the shop's timezone (noon avoids daylight saving edge cases)
-  const yesterday = shopClock(new Date(new Date(`${clock.date}T12:00:00Z`).getTime() - 86400000)).date;
+  const yesterday = shopClock(new Date(new Date(`${clock.date}T12:00:00Z`).getTime() - 86400000), tz).date;
 
   const [data, deals, drift, { customers }, events] = await Promise.all([
-    getInsights(shop.id),
+    getInsights(shop.id, tz),
     getDeals(shop.id),
     getDrift(shop.id),
     getCustomers(shop.id),
-    getDayEvents(shop.id, replayToday ? clock.date : yesterday),
+    getDayEvents(shop.id, replayToday ? clock.date : yesterday, tz),
   ]);
 
   return (
@@ -60,7 +61,7 @@ async function Insights({ searchParams }: { searchParams: PageProps<"/business/i
       </header>
 
       <DealSimulator inputs={simInputs(data, deals)} />
-      <DealBoard deals={deals} />
+      <DealBoard deals={deals} tz={tz} />
 
       <div id="people" className="grid items-start gap-4 lg:grid-cols-[3fr_2fr]">
         <Groups customers={customers} />
@@ -96,7 +97,7 @@ async function Insights({ searchParams }: { searchParams: PageProps<"/business/i
           ))}
         </div>
         <div id="replay">
-          <DayReplay events={events} label={replayToday ? "Today" : "Yesterday"} />
+          <DayReplay events={events} label={replayToday ? "Today" : "Yesterday"} tz={tz} />
         </div>
       </div>
     </div>

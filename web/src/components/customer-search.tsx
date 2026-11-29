@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Search } from "lucide-react";
 
-export function CustomerSearch() {
+export function CustomerSearch({ placeholder = "Search member number" }: { placeholder?: string }) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -31,7 +31,7 @@ export function CustomerSearch() {
         type="search"
         value={q}
         onChange={(e) => setQ(e.target.value)}
-        placeholder="Search member number"
+        placeholder={placeholder}
         className="flex-1 bg-transparent text-sm outline-none"
       />
     </label>

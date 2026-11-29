@@ -13,7 +13,7 @@ import { AskShop } from "@/components/ask-shop";
 import { DealBoard } from "@/components/deal-board";
 import { DriftList } from "@/components/drift-list";
 import { getDeals, getDrift, getTodayVsTypical } from "@/lib/analytics";
-import { SHOP_TZ, shopClock } from "@/lib/tz";
+import { shopClock } from "@/lib/tz";
 
 type Kpi = {
   label: string;
@@ -81,7 +81,7 @@ async function Overview({
     getOverviewStats(shop.id, days),
     getAttention(shop.id),
     getFeed(shop.id, { limit: 5 }), // just a peek, the activity page has the rest
-    getTodayVsTypical(shop.id),
+    getTodayVsTypical(shop.id, shop.timezone),
     getDeals(shop.id),
     getDrift(shop.id),
   ]);
@@ -117,7 +117,7 @@ async function Overview({
     weekday: "long",
     month: "short",
     day: "numeric",
-    timeZone: SHOP_TZ,
+    timeZone: shop.timezone,
   });
 
   return (
@@ -162,7 +162,7 @@ async function Overview({
       {/* realtime: refreshes this page when the counter does something */}
       <LiveUpdates />
 
-      <TodayChart rows={hours} now={shopClock().hour} />
+      <TodayChart rows={hours} now={shopClock(new Date(), shop.timezone).hour} />
 
       <section
         aria-label="Key numbers"
@@ -195,7 +195,7 @@ async function Overview({
       <AskShop />
 
       <div className="grid items-start gap-4 lg:grid-cols-[3fr_2fr]">
-        <DealBoard deals={deals} compact />
+        <DealBoard deals={deals} compact tz={shop.timezone} />
         <DriftList items={drift} limit={3} seeAll="/business/insights#drift" />
       </div>
     </div>

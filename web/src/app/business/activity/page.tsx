@@ -4,7 +4,7 @@ import { ChevronLeft } from "lucide-react";
 import { getCurrentShop } from "@/lib/auth";
 import { getFeed, type FeedItem } from "@/lib/feed";
 import { describeFeedItem } from "@/lib/describe-feed";
-import { SHOP_TZ, shopClock } from "@/lib/tz";
+import { shopClock } from "@/lib/tz";
 import { CustomerSearch } from "@/components/customer-search";
 import { LiveUpdates } from "@/components/live-updates";
 
@@ -19,9 +19,6 @@ type Kind = (typeof KINDS)[number]["key"];
 
 const RANGE_STEPS = [7, 14, 30, 60, 90]; // "show earlier days" walks through these
 
-// yyyy-mm-dd for an event, in the shop's timezone
-const localDate = (iso: string) => shopClock(new Date(iso)).date;
-const time = (iso: string) => new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: SHOP_TZ });
 
 export default function ActivityPage({ searchParams }: PageProps<"/business/activity">) {
   return (
@@ -40,8 +37,12 @@ async function Activity({ searchParams }: { searchParams: PageProps<"/business/a
 
   const shop = await getCurrentShop();
   const items = await getFeed(shop.id, { limit: 1000, days });
-  const clock = shopClock();
-  const yesterday = shopClock(new Date(new Date(`${clock.date}T12:00:00Z`).getTime() - 86400000)).date;
+  const tz = shop.timezone;
+  // yyyy-mm-dd and clock time for an event, in the shop's timezone
+  const localDate = (iso: string) => shopClock(new Date(iso), tz).date;
+  const time = (iso: string) => new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: tz });
+  const clock = shopClock(new Date(), tz);
+  const yesterday = shopClock(new Date(new Date(`${clock.date}T12:00:00Z`).getTime() - 86400000), tz).date;
 
   // counts ignore the filter so the chips always add up
   const matchesSearch = (i: FeedItem) => !q || i.member_number.toLowerCase().includes(q);

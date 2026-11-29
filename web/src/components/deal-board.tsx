@@ -3,7 +3,6 @@
 import { useState } from "react";
 import Link from "next/link";
 import type { DealResult } from "@/lib/analytics";
-import { SHOP_TZ } from "@/lib/tz";
 import { pctChange, signed } from "@/lib/format";
 
 type SortKey = "lift" | "newm" | "value";
@@ -13,8 +12,8 @@ const SORTS: { key: SortKey; label: string }[] = [
   { key: "value", label: "Best value" },
 ];
 
-const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: SHOP_TZ });
-const when = (d: DealResult) => `${day(d.starts_at)}–${day(d.ends_at)} · ${d.multiplier}x stamps`;
+const day = (iso: string, tz: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: tz });
+const when = (d: DealResult, tz: string) => `${day(d.starts_at, tz)}–${day(d.ends_at, tz)} · ${d.multiplier}x stamps`;
 
 // deals with nothing to compare against sink to the bottom
 const sorters: Record<SortKey, (a: DealResult, b: DealResult) => number> = {
@@ -36,7 +35,7 @@ function takeaway(top: DealResult | undefined, key: SortKey) {
     : `${top.name} brought ${top.extra >= 0 ? `${top.extra} extra` : `${-top.extra} fewer`} visits, ${pctChange(top.lift)} vs normal.`;
 }
 
-export function DealBoard({ deals, compact }: { deals: DealResult[]; compact?: boolean }) {
+export function DealBoard({ deals, compact, tz }: { deals: DealResult[]; compact?: boolean; tz: string }) {
   const [sort, setSort] = useState<SortKey>("lift");
   const ranked = deals.slice().sort(sorters[sort]);
   const shown = compact ? ranked.slice(0, 3) : ranked;
@@ -78,7 +77,7 @@ export function DealBoard({ deals, compact }: { deals: DealResult[]; compact?: b
               <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-extrabold ${i === 0 ? "bg-ink text-white" : "bg-[#F1F4F1] text-ink-soft"}`}>{i + 1}</span>
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-bold">{d.name} {d.live && <span className="ml-1 rounded-full bg-sage-soft px-2 py-0.5 text-[11px] text-sage-ink">Live</span>}</p>
-                <p className="text-xs text-muted">{when(d)}</p>
+                <p className="text-xs text-muted">{when(d, tz)}</p>
               </div>
               <span className={`text-sm font-bold tabular-nums ${d.lift !== null && d.lift < 0 ? "text-rose-ink" : "text-sage-ink"}`}>
                 {d.lift === null ? "Too new" : pctChange(d.lift)}
@@ -109,7 +108,7 @@ export function DealBoard({ deals, compact }: { deals: DealResult[]; compact?: b
                         <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[13px] font-extrabold ${i === 0 ? "bg-ink text-white" : "bg-[#F1F4F1] text-ink-soft"}`}>{i + 1}</span>
                         <div>
                           <p className="font-bold">{d.name} <span className="text-rose-ink">{d.multiplier}x</span>{d.live && <span className="ml-2 rounded-full bg-sage-soft px-2 py-0.5 text-[11px] text-sage-ink">Live</span>}</p>
-                          <p className="text-xs text-muted">{when(d)}</p>
+                          <p className="text-xs text-muted">{when(d, tz)}</p>
                         </div>
                       </div>
                     </td>

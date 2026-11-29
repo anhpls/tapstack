@@ -3,9 +3,9 @@ import { createClient } from "@/lib/supabase/server";
 import { SHOP_TZ } from "@/lib/tz";
 
 // today vs the same weekday over the last 4 weeks, by hour
-export async function getTodayVsTypical(shopId: string) {
+export async function getTodayVsTypical(shopId: string, tz = SHOP_TZ) {
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("today_vs_typical", { p_shop_id: shopId, p_tz: SHOP_TZ });
+  const { data, error } = await supabase.rpc("today_vs_typical", { p_shop_id: shopId, p_tz: tz });
   if (error) throw error;
   return data ?? [];
 }
@@ -66,17 +66,17 @@ export type InsightsData = {
   sources: { source: string; n: number }[];
 };
 
-export async function getInsights(shopId: string) {
+export async function getInsights(shopId: string, tz = SHOP_TZ) {
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("shop_insights", { p_shop_id: shopId, p_tz: SHOP_TZ });
+  const { data, error } = await supabase.rpc("shop_insights", { p_shop_id: shopId, p_tz: tz });
   if (error) throw error;
   return data as unknown as InsightsData; // shape is set by the sql above
 }
 
 // one day, event by event (for the replay)
-export async function getDayEvents(shopId: string, day: string) {
+export async function getDayEvents(shopId: string, day: string, tz = SHOP_TZ) {
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("day_events", { p_shop_id: shopId, p_day: day, p_tz: SHOP_TZ });
+  const { data, error } = await supabase.rpc("day_events", { p_shop_id: shopId, p_day: day, p_tz: tz });
   if (error) throw error;
   return data ?? [];
 }

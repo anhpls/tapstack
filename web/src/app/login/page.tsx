@@ -1,12 +1,24 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
 export default function LoginPage() {
+  // useSearchParams needs a suspense boundary with cacheComponents on
+  return (
+    <Suspense fallback={null}>
+      <Login />
+    </Suspense>
+  );
+}
+
+function Login() {
   const supabase = createClient();
   const router = useRouter();
+  // only follow our own paths, never another site
+  const raw = useSearchParams().get("next") ?? "";
+  const next = raw.startsWith("/") && !raw.startsWith("//") ? raw : "/";
 
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
@@ -41,7 +53,7 @@ export default function LoginPage() {
     setBusy(false);
     if (error) return setError(error.message);
     await supabase.rpc("claim_invites"); // join any shops that invited this email
-    router.replace("/");
+    router.replace(next);
     router.refresh(); // makes the server re-read the new session cookie
   }
 

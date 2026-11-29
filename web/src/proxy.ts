@@ -31,16 +31,24 @@ export async function proxy(request: NextRequest) {
 
   const onLogin = request.nextUrl.pathname.startsWith("/login");
 
-  if (!signedIn && !onLogin) return redirectTo("/login", request, response);
-  if (signedIn && onLogin) return redirectTo("/", request, response);
+  // signed out people get sent to login, and come back to where they were headed
+  if (!signedIn && !onLogin) {
+    const next = request.nextUrl.pathname.startsWith("/join/") ? request.nextUrl.pathname : null;
+    return redirectTo("/login", request, response, next);
+  }
+  if (signedIn && onLogin) {
+    const next = request.nextUrl.searchParams.get("next") ?? "";
+    return redirectTo(next.startsWith("/join/") ? next : "/", request, response);
+  }
 
   return response;
 }
 
 // redirect but keep any refreshed session cookies
-function redirectTo(path: string, request: NextRequest, from: NextResponse) {
+function redirectTo(path: string, request: NextRequest, from: NextResponse, next: string | null = null) {
   const url = request.nextUrl.clone();
   url.pathname = path;
+  url.search = next ? `?next=${encodeURIComponent(next)}` : "";
   const redirect = NextResponse.redirect(url);
   from.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));
   return redirect;

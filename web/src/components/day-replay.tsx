@@ -3,21 +3,20 @@
 import { useEffect, useState } from "react";
 import { Pause, Play } from "lucide-react";
 import type { DayEvent } from "@/lib/analytics";
-import { SHOP_TZ } from "@/lib/tz";
 
 const START = 6; // replay runs 6 am to 10 pm
 const END = 22;
 
 // hour of day (decimal) in the shop's timezone
-const localHour = (iso: string) => {
-  const [h, m] = new Date(iso).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: SHOP_TZ }).split(":").map(Number);
+const localHour = (iso: string, tz: string) => {
+  const [h, m] = new Date(iso).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: tz }).split(":").map(Number);
   return h + m / 60;
 };
 
 const color: Record<string, string> = { stamp: "bg-blue", reward: "bg-coral", join: "bg-sage-ink" };
 
 // watch a day happen: drag the slider or press play
-export function DayReplay({ events, label }: { events: DayEvent[]; label: string }) {
+export function DayReplay({ events, label, tz }: { events: DayEvent[]; label: string; tz: string }) {
   const [t, setT] = useState(START + 6);
   const [playing, setPlaying] = useState(false);
 
@@ -37,7 +36,7 @@ export function DayReplay({ events, label }: { events: DayEvent[]; label: string
   }, [playing]);
 
   // spread dots up and down so they don't stack, same spot every render
-  const dots = events.map((e, i) => ({ ...e, h: localHour(e.at), y: 14 + ((i * 37) % 62) }));
+  const dots = events.map((e, i) => ({ ...e, h: localHour(e.at, tz), y: 14 + ((i * 37) % 62) }));
   const seen = dots.filter((d) => d.h <= t && d.kind === "stamp").length;
   const hh = Math.floor(t);
   const mm = Math.floor((t - hh) * 60);
@@ -61,7 +60,7 @@ export function DayReplay({ events, label }: { events: DayEvent[]; label: string
           {dots.map((d, i) => (
             <span
               key={i}
-              title={`${new Date(d.at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: SHOP_TZ })} · ${d.kind}`}
+              title={`${new Date(d.at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: tz })} · ${d.kind}`}
               className={`absolute rounded-full transition-opacity duration-300 ${color[d.kind] ?? "bg-blue"} ${d.kind === "stamp" ? "h-[9px] w-[9px]" : "h-3 w-3"}`}
               style={{ left: pos(d.h), top: d.y, opacity: d.h <= t ? 1 : 0.12 }}
             />

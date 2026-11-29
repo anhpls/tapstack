@@ -51,7 +51,7 @@ const tools: Anthropic.Messages.Tool[] = [
   },
 ];
 
-async function runTool(name: string, input: Record<string, unknown>, shopId: string) {
+async function runTool(name: string, input: Record<string, unknown>, shopId: string, tz: string) {
   switch (name) {
     case "overview_stats": {
       const days = [7, 30, 90].includes(Number(input.days)) ? (Number(input.days) as 7 | 30 | 90) : 30;
@@ -62,9 +62,9 @@ async function runTool(name: string, input: Record<string, unknown>, shopId: str
     case "drifting_regulars":
       return getDrift(shopId, 20);
     case "shop_patterns":
-      return getInsights(shopId);
+      return getInsights(shopId, tz);
     case "today_by_hour":
-      return getTodayVsTypical(shopId);
+      return getTodayVsTypical(shopId, tz);
     case "customers":
       return (await getCustomers(shopId)).customers.slice(0, 200); // keep it small
     case "recent_activity":
@@ -124,7 +124,7 @@ export async function askShop(question: string): Promise<AskResult> {
       const results: Anthropic.Messages.ToolResultBlockParam[] = [];
       for (const block of res.content) {
         if (block.type !== "tool_use") continue;
-        const out = await runTool(block.name, (block.input ?? {}) as Record<string, unknown>, shop.id);
+        const out = await runTool(block.name, (block.input ?? {}) as Record<string, unknown>, shop.id, shop.timezone);
         results.push({ type: "tool_result", tool_use_id: block.id, content: JSON.stringify(out) });
       }
       messages.push({ role: "user", content: results });

@@ -5,12 +5,14 @@ import { getCurrentShop } from "@/lib/auth";
 import { getMe } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import type { StaffShop } from "@/lib/auth";
+import { TIMEZONES as timezones } from "@/lib/tz";
 
 export type ShopState = { error?: string; saved?: boolean };
 export type TeamState = { error?: string; saved?: boolean };
 
 const categories = ["cafe", "boba", "restaurant", "bakery"] as const;
 const roles = ["owner", "manager", "staff"] as const;
+
 
 export async function inviteMember(
   _prev: TeamState,
@@ -80,6 +82,9 @@ export async function saveShop(
   const name = String(form.get("name") ?? "").trim();
   const category = String(form.get("category") ?? "");
   const color = String(form.get("color_hex") ?? "");
+  const address = String(form.get("address") ?? "").trim().slice(0, 160) || null;
+  const hours = String(form.get("hours") ?? "").trim().slice(0, 200) || null;
+  const timezone = String(form.get("timezone") ?? "America/Los_Angeles");
 
   if (!name || name.length > 60)
     return { error: "Name has to be 1 to 60 characters." };
@@ -87,11 +92,13 @@ export async function saveShop(
     return { error: "Pick a category." };
   if (!/^#[0-9A-Fa-f]{6}$/.test(color))
     return { error: "That color doesn't look right." };
+  if (!timezones.includes(timezone as (typeof timezones)[number]))
+    return { error: "Pick a time zone." };
 
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("shops")
-    .update({ name, category, color_hex: color })
+    .update({ name, category, color_hex: color, address, hours, timezone })
     .eq("id", shop.id)
     .select("id"); // same trick as rewards: blocked updates change 0 rows quietly
 
@@ -123,4 +130,13 @@ export async function saveName(
   if (error) return { error: error.message };
   revalidatePath("/", "layout"); // sidebar + team list both show it
   return { saved: true };
+}
+
+// pause or resume the card. the db makes sure only owners can
+export async function setPaused(paused: boolean) {
+  const shop = await getCurrentShop();
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_shop_paused", { p_shop_id: shop.id, p_paused: paused });
+  revalidatePath("/business", "layout"); // the paused banner shows on every page
+  return error?.message ?? null;
 }

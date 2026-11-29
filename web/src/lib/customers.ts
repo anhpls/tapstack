@@ -32,7 +32,7 @@ export async function getCustomers(shopId: string) {
     supabase.rpc("shop_customers", { p_shop_id: shopId }),
     supabase
       .from("stamp_programs")
-      .select("stamps_needed")
+      .select("stamps_needed, reward")
       .eq("shop_id", shopId)
       .maybeSingle(),
   ]);
@@ -42,12 +42,42 @@ export async function getCustomers(shopId: string) {
 
   return {
     needed,
+    reward: program?.reward ?? "Reward",
     customers: (rows ?? []).map((c) => ({
       ...c,
       status: statusFor(c, needed),
       lastLabel: lastVisitLabel(c.last_visit),
+      daysAway: daysSince(c.last_visit),
+      joinedVia: joinedVia(c.source, c.from_paper),
     })),
   };
+}
+
+export type Customer = Awaited<ReturnType<typeof getCustomers>>["customers"][number];
+
+// how they found the card, in plain words
+function joinedVia(source: string | null, fromPaper: boolean) {
+  if (source === "transfer" || fromPaper) return "Paper card";
+  if (source === "nfc") return "Tapped sticker";
+  if (source === "qr") return "Scanned QR";
+  if (source === "app") return "Found in app";
+  if (source === "staff") return "Added by staff";
+  return "Not tracked";
+}
+
+// what a customer's profile panel shows beyond the table row
+export type MemberDetail = {
+  weeks: number[]; // visits per week, oldest first, 12 weeks
+  habit: { dow: number; hour: number; times: number } | null;
+  stampsPerVisit: number | null;
+  history: { happened_at: string; kind: string; change: number; bonus: number; note: string | null }[];
+};
+
+export async function getMemberDetail(membershipId: string, tz: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("member_detail", { p_membership_id: membershipId, p_tz: tz });
+  if (error) throw error;
+  return data as unknown as MemberDetail; // shape set by the sql function
 }
 
 // "today", "yesterday", "12 days ago"

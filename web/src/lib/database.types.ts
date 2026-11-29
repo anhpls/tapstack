@@ -14,6 +14,38 @@ export type Database = {
   }
   public: {
     Tables: {
+      member_profiles: {
+        Row: {
+          membership_id: string
+          note: string | null
+          tags: string[]
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          membership_id: string
+          note?: string | null
+          tags?: string[]
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          membership_id?: string
+          note?: string | null
+          tags?: string[]
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "member_profiles_membership_id_fkey"
+            columns: ["membership_id"]
+            isOneToOne: true
+            referencedRelation: "memberships"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       memberships: {
         Row: {
           card_back_image_path: string | null
@@ -257,51 +289,72 @@ export type Database = {
       }
       shops: {
         Row: {
+          address: string | null
           category: string
           color_hex: string
           created_at: string | null
+          hours: string | null
           id: string
           is_test: boolean
           name: string
+          paused_at: string | null
+          timezone: string
         }
         Insert: {
+          address?: string | null
           category: string
           color_hex?: string
           created_at?: string | null
+          hours?: string | null
           id?: string
           is_test?: boolean
           name: string
+          paused_at?: string | null
+          timezone?: string
         }
         Update: {
+          address?: string | null
           category?: string
           color_hex?: string
           created_at?: string | null
+          hours?: string | null
           id?: string
           is_test?: boolean
           name?: string
+          paused_at?: string | null
+          timezone?: string
         }
         Relationships: []
       }
       stamp_programs: {
         Row: {
+          cooldown_minutes: number
           id: string
           max_stamps_per_visit: number
           reward: string
+          reward_cost: number | null
           shop_id: string
+          spend_per_visit: number | null
           stamps_needed: number
         }
         Insert: {
+          cooldown_minutes?: number
           id?: string
           max_stamps_per_visit?: number
           reward: string
+          reward_cost?: number | null
           shop_id: string
+          spend_per_visit?: number | null
           stamps_needed: number
         }
         Update: {
+          cooldown_minutes?: number
           id?: string
           max_stamps_per_visit?: number
           reward?: string
+          reward_cost?: number | null
           shop_id?: string
+          spend_per_visit?: number | null
           stamps_needed?: number
         }
         Relationships: [
@@ -316,27 +369,39 @@ export type Database = {
       }
       stamp_promos: {
         Row: {
+          audience: string
+          days_of_week: number[] | null
+          end_time: string | null
           ends_at: string
           id: string
           multiplier: number
           name: string
           shop_id: string
+          start_time: string | null
           starts_at: string
         }
         Insert: {
+          audience?: string
+          days_of_week?: number[] | null
+          end_time?: string | null
           ends_at: string
           id?: string
           multiplier?: number
           name: string
           shop_id: string
+          start_time?: string | null
           starts_at: string
         }
         Update: {
+          audience?: string
+          days_of_week?: number[] | null
+          end_time?: string | null
           ends_at?: string
           id?: string
           multiplier?: number
           name?: string
           shop_id?: string
+          start_time?: string | null
           starts_at?: string
         }
         Relationships: [
@@ -443,52 +508,6 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      day_events: {
-        Args: { p_day: string; p_shop_id: string; p_tz?: string }
-        Returns: {
-          at: string
-          kind: string
-        }[]
-      }
-      deal_results: {
-        Args: { p_shop_id: string }
-        Returns: {
-          bonus_stamps: number
-          ends_at: string
-          expected: number
-          id: string
-          multiplier: number
-          name: string
-          new_members: number
-          starts_at: string
-          visits: number
-        }[]
-      }
-      drift_candidates: {
-        Args: { p_limit?: number; p_shop_id: string }
-        Returns: {
-          avg_gap_days: number
-          balance: number
-          days_since: number
-          member_number: string
-          stamps_needed: number
-          visits: number
-        }[]
-      }
-      shop_insights: {
-        Args: { p_shop_id: string; p_tz?: string }
-        Returns: Json
-      }
-      today_vs_typical: {
-        Args: { p_shop_id: string; p_tz?: string }
-        Returns: {
-          high: number
-          hour: number
-          low: number
-          today: number
-          typical: number
-        }[]
-      }
       adjust_stamps: {
         Args: { p_change: number; p_member_number: string }
         Returns: number
@@ -523,6 +542,38 @@ export type Database = {
           stamps_needed: number
         }[]
       }
+      day_events: {
+        Args: { p_day: string; p_shop_id: string; p_tz?: string }
+        Returns: {
+          at: string
+          kind: string
+        }[]
+      }
+      deal_results: {
+        Args: { p_shop_id: string }
+        Returns: {
+          bonus_stamps: number
+          ends_at: string
+          expected: number
+          id: string
+          multiplier: number
+          name: string
+          new_members: number
+          starts_at: string
+          visits: number
+        }[]
+      }
+      drift_candidates: {
+        Args: { p_limit?: number; p_shop_id: string }
+        Returns: {
+          avg_gap_days: number
+          balance: number
+          days_since: number
+          member_number: string
+          stamps_needed: number
+          visits: number
+        }[]
+      }
       give_stamps: {
         Args: { p_count?: number; p_member_number: string }
         Returns: number
@@ -536,9 +587,17 @@ export type Database = {
         }
         Returns: undefined
       }
+      is_card_staff: { Args: { p_membership_id: string }; Returns: boolean }
       is_shop_manager: { Args: { p_shop_id: string }; Returns: boolean }
       is_shop_owner: { Args: { p_shop_id: string }; Returns: boolean }
-      join_shop: { Args: { p_shop_id: string }; Returns: undefined }
+      join_shop: {
+        Args: { p_shop_id: string; p_source?: string }
+        Returns: undefined
+      }
+      member_detail: {
+        Args: { p_membership_id: string; p_tz?: string }
+        Returns: Json
+      }
       overview_stats: {
         Args: { p_days?: number; p_shop_id: string }
         Returns: {
@@ -549,6 +608,10 @@ export type Database = {
           rewards: number
           visits: number
         }[]
+      }
+      promo_multiplier: {
+        Args: { p_card: Database["public"]["Tables"]["memberships"]["Row"] }
+        Returns: number
       }
       redeem_reward: { Args: { p_member_number: string }; Returns: number }
       remove_member: {
@@ -577,6 +640,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      set_shop_paused: {
+        Args: { p_paused: boolean; p_shop_id: string }
+        Returns: string
+      }
       shop_activity: {
         Args: { p_days?: number; p_shop_id: string }
         Returns: {
@@ -587,13 +654,17 @@ export type Database = {
       shop_customers: {
         Args: { p_shop_id: string }
         Returns: {
+          avg_gap_days: number
           balance: number
           from_paper: boolean
           joined_at: string
           last_visit: string
           member_number: string
           membership_id: string
+          note: string
           rewards: number
+          source: string
+          tags: string[]
           visits: number
         }[]
       }
@@ -608,6 +679,10 @@ export type Database = {
           member_number: string
         }[]
       }
+      shop_insights: {
+        Args: { p_shop_id: string; p_tz?: string }
+        Returns: Json
+      }
       shop_team: {
         Args: { p_shop_id: string }
         Returns: {
@@ -615,7 +690,18 @@ export type Database = {
           is_you: boolean
           name: string
           role: Database["public"]["Enums"]["shop_role"]
+          stamps_30d: number
           user_id: string
+        }[]
+      }
+      today_vs_typical: {
+        Args: { p_shop_id: string; p_tz?: string }
+        Returns: {
+          high: number
+          hour: number
+          low: number
+          today: number
+          typical: number
         }[]
       }
     }
