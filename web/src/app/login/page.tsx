@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useCallback, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Moon, Zap, Printer } from "lucide-react";
 import { AlphaBadge } from "@/components/layout/alpha-badge";
@@ -25,6 +25,23 @@ function Landing() {
   // someone sent here from a protected page wants to sign in, so open it for them
   const [open, setOpen] = useState(!!raw || params.has("signin"));
   const close = useCallback(() => setOpen(false), []);
+
+  // the shops band fades up the first time it scrolls into view
+  const shopsRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = shopsRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        el.classList.add("shown");
+        io.disconnect();
+      },
+      { threshold: 0.2 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   return (
     <main className="min-h-screen bg-white text-[#1D1D1F]">
@@ -63,28 +80,33 @@ function Landing() {
         </div>
       </nav>
 
-      <section className="ld-up flex flex-col items-center gap-5 px-6 pt-20 text-center md:pt-24">
-        <span className="text-base font-semibold text-[#6E6E73]">
+      <section className="flex flex-col items-center gap-5 px-6 pt-20 text-center md:pt-24">
+        <span className="ld-in text-base font-semibold text-[#6E6E73]" style={{ animationDelay: "0.05s" }}>
           Tapstack <span className="text-[#D47058]">Alpha</span>
         </span>
         <h1 className="font-display text-[52px] font-extrabold leading-[0.96] tracking-[-0.04em] sm:text-[76px] lg:text-[96px]">
-          Every reward you earn.
+          <span className="ld-in inline-block" style={{ animationDelay: "0.2s" }}>
+            Every reward you earn.
+          </span>
           <br />
-          <span className="bg-gradient-to-r from-[#F2A47C] via-[#E07F50] to-[#C9583F] bg-clip-text text-transparent">
+          <span style={{ animationDelay: "0.45s" }} className="ld-in inline-block bg-gradient-to-r from-[#F2A47C] via-[#E07F50] to-[#C9583F] bg-clip-text text-transparent">
             One stack.
           </span>
         </h1>
-        <p className="max-w-[660px] text-lg font-medium leading-relaxed text-[#6E6E73] md:text-[21px]">
+        <p style={{ animationDelay: "0.7s" }} className="ld-in max-w-[660px] text-lg font-medium leading-relaxed text-[#6E6E73] md:text-[21px]">
           Stamp cards, points and offers from every café, bakery, and restuarant
           you visit, all in one app. Even the paper ones in your wallet.
         </p>
       </section>
 
-      <StackPlayground />
+      <div className="ld-in" style={{ animationDelay: "1s" }}>
+        <StackPlayground />
+      </div>
 
       <section
+        ref={shopsRef}
         id="shops"
-        className="mx-4 mt-20 grid scroll-mt-24 items-center gap-10 rounded-[32px] bg-[#141A19] p-8 text-[#F1ECE2] md:mx-12 md:p-14 lg:grid-cols-[1.2fr_1fr]"
+        className="ld-reveal mx-4 mt-20 grid scroll-mt-24 items-center gap-10 rounded-[32px] bg-[#141A19] p-8 text-[#F1ECE2] md:mx-12 md:p-14 lg:grid-cols-[1.2fr_1fr]"
       >
         <div>
           <p className="text-xs font-bold uppercase tracking-widest text-[#E9C9B4]">

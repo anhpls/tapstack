@@ -63,7 +63,7 @@ export function StackPlayground() {
       />
       <div className="relative grid gap-10 px-6 py-10 lg:grid-cols-[330px_1fr_330px] lg:px-11 lg:py-12">
         {/* pick shops */}
-        <div className="flex flex-col gap-3">
+        <div className="ld-in flex flex-col gap-3" style={{ animationDelay: "1.25s" }}>
           <h3 className="font-display text-[26px] font-extrabold leading-tight tracking-tight">Where do you go?</h3>
           <p className="-mt-1 text-sm text-[#6E6E73]">Tap the places you visit. Watch them stack.</p>
           <div className="grid grid-cols-2 gap-2">
@@ -102,7 +102,7 @@ export function StackPlayground() {
         </div>
 
         {/* the phone */}
-        <div className="flex justify-center">
+        <div className="ld-in flex justify-center" style={{ animationDelay: "1.15s" }}>
           <div className="relative h-[600px] w-[290px] rounded-[50px] bg-[#1D1D1F] p-2.5 shadow-[0_0_0_2px_#3A3A3C,0_60px_100px_-20px_rgba(0,0,0,0.4)]">
             <span className="absolute left-1/2 top-[22px] z-10 h-6 w-[84px] -translate-x-1/2 rounded-full bg-black" />
             <div className="relative h-full w-full overflow-hidden rounded-[42px] bg-[#F6F5F1] px-4 pb-4 pt-14">
@@ -173,7 +173,7 @@ export function StackPlayground() {
         </div>
 
         {/* offers from every shop */}
-        <div className="flex flex-col gap-2.5">
+        <div className="ld-in flex flex-col gap-2.5" style={{ animationDelay: "1.35s" }}>
           <h3 className="font-display text-[26px] font-extrabold leading-tight tracking-tight">Offers for you</h3>
           <p className="-mt-1 mb-1 text-sm text-[#6E6E73]">From every shop in your stack, in one place.</p>
           {offers.length === 0 && <p className="py-2 text-[13px] text-[#AEAEB2]">Add a shop to see its offers.</p>}
