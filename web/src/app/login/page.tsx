@@ -75,7 +75,7 @@ function Landing() {
           </span>
         </h1>
         <p className="max-w-[660px] text-lg font-medium leading-relaxed text-[#6E6E73] md:text-[21px]">
-          Stamp cards, points and offers from every café, boba shop and bakery
+          Stamp cards, points and offers from every café, bakery, and restuarant
           you visit, all in one app. Even the paper ones in your wallet.
         </p>
       </section>
