@@ -86,7 +86,7 @@ See the [feature catalog](docs/roadmap/FEATURES.md) for all 116 planned features
 - **[Changelog](#changelog):** every update so far
 - **[Review package](docs/pitch/Tapstack%20Review%20Package.pdf):** the full product overview
 
-## Current Repo layout
+## Current layout
 
 ```
 ios/                  SwiftUI app
