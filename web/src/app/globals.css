@@ -52,6 +52,7 @@
 @theme inline {
   --font-sans: var(--font-inter), system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  --font-display: var(--font-manrope), var(--font-inter), system-ui, sans-serif; /* big headings, matches the wordmark */
 }
 
 body {
@@ -100,4 +101,30 @@ html {
   input:disabled {
     cursor: not-allowed;
   }
+}
+
+/* landing page */
+@keyframes ld-drop {
+  from { transform: translateY(-120px) scale(0.92); opacity: 0; }
+}
+@keyframes ld-slide {
+  from { opacity: 0; transform: translateX(14px); }
+}
+@keyframes ld-up {
+  from { opacity: 0; transform: translateY(12px); }
+}
+@keyframes ld-scan {
+  from { top: 4px; }
+  to { top: calc(100% - 6px); }
+}
+@keyframes ld-pop {
+  from { opacity: 0; transform: scale(0.96) translateY(10px); }
+}
+.ld-drop { animation: ld-drop 0.55s cubic-bezier(0.2, 0.8, 0.2, 1.15); }
+.ld-slide { animation: ld-slide 0.45s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.ld-up { animation: ld-up 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.ld-scan { animation: ld-scan 1s ease-in-out infinite alternate; }
+.ld-pop { animation: ld-pop 0.4s cubic-bezier(0.2, 0.8, 0.2, 1.1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .ld-drop, .ld-slide, .ld-up, .ld-scan, .ld-pop { animation: none; }
 }

@@ -1,150 +1,162 @@
 "use client";
 
-import { Suspense, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
+import { Suspense, useCallback, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Moon, Zap, Printer } from "lucide-react";
 import { AlphaBadge } from "@/components/layout/alpha-badge";
+import { StackPlayground } from "@/components/landing/stack-playground";
+import { SignInDialog } from "@/components/landing/sign-in-dialog";
 
+// signed out visitors land here: the customer hub first, shops second, sign in on top
 export default function LoginPage() {
   // useSearchParams needs a suspense boundary with cacheComponents on
   return (
     <Suspense fallback={null}>
-      <Login />
+      <Landing />
     </Suspense>
   );
 }
 
-function Login() {
-  const supabase = createClient();
-  const router = useRouter();
+function Landing() {
+  const params = useSearchParams();
   // only follow our own paths, never another site
-  const raw = useSearchParams().get("next") ?? "";
+  const raw = params.get("next") ?? "";
   const next = raw.startsWith("/") && !raw.startsWith("//") ? raw : "/";
-
-  const [email, setEmail] = useState("");
-  const [code, setCode] = useState("");
-  const [step, setStep] = useState<"email" | "code">("email");
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-
-  // step 1: email them a 6 digit code
-  async function sendCode(e: React.FormEvent) {
-    e.preventDefault();
-    setBusy(true);
-    setError(null);
-    const { error } = await supabase.auth.signInWithOtp({
-      email,
-      options: { shouldCreateUser: true },
-    });
-    setBusy(false);
-    if (error) return setError(error.message);
-    setStep("code");
-  }
-
-  // step 2: check the code, then head into the dashboard
-  async function verifyCode(e: React.FormEvent) {
-    e.preventDefault();
-    setBusy(true);
-    setError(null);
-    const { error } = await supabase.auth.verifyOtp({
-      email,
-      token: code,
-      type: "email",
-    });
-    setBusy(false);
-    if (error) return setError(error.message);
-    await supabase.rpc("claim_invites"); // join any shops that invited this email
-    router.replace(next);
-    router.refresh(); // makes the server re-read the new session cookie
-  }
+  // someone sent here from a protected page wants to sign in, so open it for them
+  const [open, setOpen] = useState(!!raw || params.has("signin"));
+  const close = useCallback(() => setOpen(false), []);
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#F6F5F1] px-6">
-      <div className="w-full max-w-sm rounded-2xl border border-[#E6E3DC] bg-white p-8">
-        <AlphaBadge className="mb-3" />
-        <h1 className="text-2xl font-bold text-[#1E2B2A]">
-          Sign in to Tapstack
-        </h1>
-        <p className="mt-1 text-sm text-[#6E7772]">
-          {step === "email"
-            ? "Use the email on your Tapstack account."
-            : `We sent a code to ${email}.`}
-        </p>
-
-        {step === "email" ? (
-          <form onSubmit={sendCode} className="mt-6 space-y-3">
-            <label
-              className="block text-sm font-semibold text-[#1E2B2A]"
-              htmlFor="email"
-            >
-              Email
-            </label>
-            <input
-              id="email"
-              type="email"
-              required
-              autoComplete="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full rounded-xl border border-[#E6E3DC] px-4 py-3 text-[#1E2B2A] outline-none focus:border-[#1E2B2A]"
+    <main className="min-h-screen bg-white text-[#1D1D1F]">
+      <nav className="sticky top-0 z-40 border-b border-black/[0.06] bg-white/70 backdrop-blur-xl backdrop-saturate-150">
+        <div className="mx-auto flex max-w-[1340px] items-center justify-between px-5 py-3.5 md:px-12">
+          <div className="flex items-center gap-2.5">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/brand/tapstack-wordmark.svg"
+              alt="Tapstack"
+              className="h-11"
             />
-            <button
-              disabled={busy}
-              className="w-full rounded-full bg-[#1E2B2A] py-3 font-bold text-white disabled:opacity-60"
+            <AlphaBadge />
+          </div>
+          <div className="flex items-center gap-4">
+            <a
+              href="#shops"
+              className="hidden text-[13px] text-[#515154] hover:text-[#1D1D1F] sm:block"
             >
-              {busy ? "Sending..." : "Send code"}
-            </button>
-          </form>
-        ) : (
-          <form onSubmit={verifyCode} className="mt-6 space-y-3">
-            <label
-              className="block text-sm font-semibold text-[#1E2B2A]"
-              htmlFor="code"
-            >
-              8-digit code
-            </label>
-            <input
-              id="code"
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              maxLength={8}
-              required
-              value={code}
-              onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
-              className="w-full rounded-xl border border-[#E6E3DC] px-4 py-3 text-center font-mono text-xl tracking-[0.4em] text-[#1E2B2A] outline-none focus:border-[#1E2B2A]"
-            />
-            <button
-              disabled={busy || code.length < 8}
-              className="w-full rounded-full bg-[#1E2B2A] py-3 font-bold text-white disabled:opacity-60"
-            >
-              {busy ? "Checking..." : "Sign in"}
-            </button>
+              For shops
+            </a>
             <button
               type="button"
-              onClick={() => setStep("email")}
-              className="w-full text-sm font-semibold text-[#6E7772]"
+              onClick={() => setOpen(true)}
+              className="text-sm font-semibold text-[#B5543C] hover:underline"
             >
-              Use a different email
+              Sign in
             </button>
-          </form>
-        )}
+            <a
+              href="/demo"
+              className="flex h-[34px] items-center rounded-full bg-[#1D1D1F] px-4 text-[13px] font-semibold text-white hover:bg-black"
+            >
+              Try the demo
+            </a>
+          </div>
+        </div>
+      </nav>
 
-        {error && (
-          <p className="mt-4 text-sm font-semibold text-[#9A4A38]">{error}</p>
-        )}
-
-        {/* recruiters and the curious can look around without an account */}
-        <a
-          href="/demo"
-          className="mt-6 flex items-center justify-between rounded-xl bg-[#ECEFEA] px-4 py-3 text-sm hover:bg-[#E2E7E0]"
-        >
-          <span>
-            <b className="block text-[#1E2B2A]">Just looking?</b>
-            <span className="text-[#6E7772]">Open a demo café full of sample data</span>
+      <section className="ld-up flex flex-col items-center gap-5 px-6 pt-20 text-center md:pt-24">
+        <span className="text-base font-semibold text-[#6E6E73]">
+          Tapstack <span className="text-[#D47058]">Alpha</span>
+        </span>
+        <h1 className="font-display text-[52px] font-extrabold leading-[0.96] tracking-[-0.04em] sm:text-[76px] lg:text-[96px]">
+          Every reward you earn.
+          <br />
+          <span className="bg-gradient-to-r from-[#F2A47C] via-[#E07F50] to-[#C9583F] bg-clip-text text-transparent">
+            One stack.
           </span>
-          <span aria-hidden className="text-lg text-[#1E2B2A]">→</span>
-        </a>
-      </div>
+        </h1>
+        <p className="max-w-[660px] text-lg font-medium leading-relaxed text-[#6E6E73] md:text-[21px]">
+          Stamp cards, points and offers from every café, boba shop and bakery
+          you visit, all in one app. Even the paper ones in your wallet.
+        </p>
+      </section>
+
+      <StackPlayground />
+
+      <section
+        id="shops"
+        className="mx-4 mt-20 grid scroll-mt-24 items-center gap-10 rounded-[32px] bg-[#141A19] p-8 text-[#F1ECE2] md:mx-12 md:p-14 lg:grid-cols-[1.2fr_1fr]"
+      >
+        <div>
+          <p className="text-xs font-bold uppercase tracking-widest text-[#E9C9B4]">
+            For shops
+          </p>
+          <h2 className="mt-2 font-display text-4xl font-extrabold leading-[1.02] tracking-tight md:text-5xl">
+            Your customers are
+            <br />
+            already stacking.
+          </h2>
+          <p className="mb-6 mt-3.5 max-w-[520px] text-[17px] leading-relaxed text-[#B7C3BE]">
+            Join the stack and your card shows up next to every other place they
+            love. No app to build, no hardware. Print a QR code and you’re open.
+          </p>
+          <div className="flex flex-wrap items-center gap-4">
+            <a
+              href="/demo"
+              className="flex h-12 items-center rounded-full bg-[#F1ECE2] px-6 font-semibold text-[#141A19] hover:bg-white"
+            >
+              Try the shop demo
+            </a>
+            <button
+              type="button"
+              onClick={() => setOpen(true)}
+              className="font-semibold text-[#F2B8A6] hover:underline"
+            >
+              Sign in to your shop ›
+            </button>
+          </div>
+        </div>
+        <ul className="flex flex-col gap-3">
+          {[
+            {
+              Icon: Moon,
+              t: "Night Shift",
+              b: "Plans tomorrow’s promos overnight and checks what worked.",
+            },
+            {
+              Icon: Zap,
+              t: "Live counter",
+              b: "Stamps and offers show up on your dashboard the moment they happen.",
+            },
+            {
+              Icon: Printer,
+              t: "Posters and table tents",
+              b: "Printed with your QR code in a minute.",
+            },
+          ].map(({ Icon, t, b }) => (
+            <li
+              key={t}
+              className="flex items-start gap-3 rounded-2xl bg-[#1F2826] px-4 py-3.5 text-sm text-[#C9D4CF]"
+            >
+              <Icon
+                className="mt-0.5 size-4 shrink-0 text-[#E9C9B4]"
+                aria-hidden
+              />
+              <span>
+                <b className="mb-0.5 block text-[15px] text-[#F1ECE2]">{t}</b>
+                {b}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <footer className="mx-auto mt-16 flex max-w-[1340px] flex-wrap justify-between gap-2 border-t border-[#E8E8ED] px-5 py-6 text-xs text-[#86868B] md:px-12">
+        <span>Tapstack is in alpha. Built by Anh Huynh</span>
+        <span>The shops above are examples, not real businesses.</span>
+        <span>SwiftUI · Next.js · Postgres · Supabase</span>
+      </footer>
+
+      <SignInDialog open={open} onClose={close} next={next} />
     </main>
   );
 }
