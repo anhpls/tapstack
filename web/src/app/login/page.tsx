@@ -81,19 +81,31 @@ function Landing() {
       </nav>
 
       <section className="flex flex-col items-center gap-5 px-6 pt-20 text-center md:pt-24">
-        <span className="ld-in text-base font-semibold text-[#6E6E73]" style={{ animationDelay: "0.05s" }}>
+        <span
+          className="ld-in text-base font-semibold text-[#6E6E73]"
+          style={{ animationDelay: "0.05s" }}
+        >
           Tapstack <span className="text-[#D47058]">Alpha</span>
         </span>
         <h1 className="font-display text-[52px] font-extrabold leading-[0.96] tracking-[-0.04em] sm:text-[76px] lg:text-[96px]">
-          <span className="ld-in inline-block" style={{ animationDelay: "0.2s" }}>
+          <span
+            className="ld-in inline-block"
+            style={{ animationDelay: "0.2s" }}
+          >
             Every reward you earn.
           </span>
           <br />
-          <span style={{ animationDelay: "0.45s" }} className="ld-in inline-block bg-gradient-to-r from-[#F2A47C] via-[#E07F50] to-[#C9583F] bg-clip-text text-transparent">
+          <span
+            style={{ animationDelay: "0.45s" }}
+            className="ld-in inline-block bg-gradient-to-r from-[#F2A47C] via-[#E07F50] to-[#C9583F] bg-clip-text text-transparent"
+          >
             One stack.
           </span>
         </h1>
-        <p style={{ animationDelay: "0.7s" }} className="ld-in max-w-[660px] text-lg font-medium leading-relaxed text-[#6E6E73] md:text-[21px]">
+        <p
+          style={{ animationDelay: "0.7s" }}
+          className="ld-in max-w-[660px] text-lg font-medium leading-relaxed text-[#6E6E73] md:text-[21px]"
+        >
           Stamp cards, points and offers from every café, bakery, and restuarant
           you visit, all in one app. Even the paper ones in your wallet.
         </p>
@@ -142,7 +154,7 @@ function Landing() {
             {
               Icon: Moon,
               t: "Night Shift",
-              b: "Plans tomorrow’s promos overnight and checks what worked.",
+              b: "Automate planning tomorrow’s promos overnight and checking what worked.",
             },
             {
               Icon: Zap,
