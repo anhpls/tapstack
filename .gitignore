@@ -32,5 +32,8 @@ tapstack-supabase-pass.txt
 # ignore keys (anywhere in the repo)
 **/Secrets.swift
 
-CLAUDE.MD
+# claude
+[Cc][Ll][Aa][Uu][Dd][Ee].[Mm][Dd]
+.claude/
+
 
