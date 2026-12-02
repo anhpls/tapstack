@@ -4,10 +4,25 @@ import { GROUP_OF, type WalletCard } from "@/lib/wallet/types";
 
 const NAVY = "#1F2433";
 
+// balance is a computed column (the balance() function in postgres), which the generated types don't know about
+type MembershipRow = {
+  id: string;
+  member_number: string;
+  balance: number;
+  shops: {
+    id: string;
+    name: string;
+    category: string;
+    color_hex: string;
+    stamp_programs: { stamps_needed: number; reward: string; earn_type: string }[];
+    reward_levels: { points: number; name: string }[] | null;
+  } | null;
+};
+
 // everything in the signed in customer's stack: tapstack cards, paper cards, other programs
 export async function getWallet(userId: string): Promise<WalletCard[]> {
   const supabase = await createClient();
-  const [{ data: rows, error }, { data: personal, error: pErr }] = await Promise.all([
+  const [{ data, error }, { data: personal, error: pErr }] = await Promise.all([
     // only my own cards. staff can read their customers' memberships too, so filter by me
     supabase
       .from("memberships")
@@ -19,6 +34,7 @@ export async function getWallet(userId: string): Promise<WalletCard[]> {
   ]);
   if (error) throw error;
   if (pErr) throw pErr;
+  const rows = data as unknown as MembershipRow[] | null;
 
   const cards: WalletCard[] = [];
   for (const r of rows ?? []) {

@@ -9,7 +9,7 @@ export default function JoinPage({ params }: PageProps<"/join/[shopId]">) {
   return (
     <main className="flex min-h-screen items-center justify-center bg-[#F6F5F1] px-6">
       <div className="w-full max-w-sm rounded-2xl border border-[#E6E3DC] bg-white p-8 text-center">
-        <Image src="/brand/tapstack-wordmark.svg" alt="Tapstack" width={120} height={32} className="mx-auto" />
+        <Image src="/brand/tapstack-wordmark.svg" alt="Tapstack" width={159} height={44} className="mx-auto" />
         <Suspense fallback={<p className="mt-6 text-sm text-[#6E7772]">Adding your card…</p>}>
           <Join params={params} />
         </Suspense>

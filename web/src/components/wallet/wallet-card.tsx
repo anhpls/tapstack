@@ -5,7 +5,7 @@ const NAVY = "#1F2433";
 const SOURCE_LABEL = { tapstack: "● Live on Tapstack", paper: "Paper card · pending", program: "Your other card" } as const;
 
 // the ios card on the web: 1.75 shape, shop color, studio sheen, bright edge, two shadows
-export function WalletCardView({ c, className = "" }: { c: WalletCard; className?: string }) {
+export function WalletCardView({ c, className = "", shine = false }: { c: WalletCard; className?: string; shine?: boolean }) {
   const ink = isDark(c.color) ? "#FFFFFF" : NAVY;
   const faint = ink === "#FFFFFF" ? "rgba(255,255,255,.22)" : "rgba(31,36,51,.2)";
   const top = c.levels.at(-1)?.points ?? Math.max(c.need, 1);
@@ -14,11 +14,18 @@ export function WalletCardView({ c, className = "" }: { c: WalletCard; className
 
   return (
     <div
-      className={`relative flex aspect-[1.75] w-full flex-col gap-3 overflow-hidden rounded-2xl px-5 py-[18px] text-left shadow-[inset_0_0_0_1px_rgba(255,255,255,0.35),0_0_0_0.5px_rgba(0,0,0,0.12),0_1px_2px_rgba(0,0,0,0.10),0_12px_36px_rgba(0,0,0,0.20)] ${className}`}
+      className={`group/card relative flex aspect-[1.75] w-full flex-col gap-3 overflow-hidden rounded-2xl px-5 py-[18px] text-left shadow-[inset_0_0_0_1px_rgba(255,255,255,0.35),0_0_0_0.5px_rgba(0,0,0,0.12),0_1px_2px_rgba(0,0,0,0.10),0_12px_36px_rgba(0,0,0,0.20)] ${className}`}
       style={{ background: c.color, color: ink }}
     >
       {/* studio light: highlight top left, shade bottom right */}
       <span aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(135deg,rgba(255,255,255,0.22)_0%,rgba(255,255,255,0)_45%,rgba(0,0,0,0.12)_100%)]" />
+      {/* metallic shine: a band of light sweeps across on hover. only on the big open card */}
+      {shine && (
+<span
+        aria-hidden
+        className="pointer-events-none absolute -inset-[40%] -translate-x-[60%] bg-[linear-gradient(115deg,transparent_40%,rgba(255,255,255,0.28)_50%,transparent_60%)] transition-transform duration-[900ms] ease-[cubic-bezier(.2,.7,.2,1)] group-hover/card:translate-x-[60%] motion-reduce:hidden"
+      />
+      )}
       <div className="relative flex items-center justify-between gap-3">
         <b className="truncate text-[19px] font-bold tracking-tight">{c.name}</b>
         <span className="shrink-0 text-[15px] tabular-nums">{count}</span>

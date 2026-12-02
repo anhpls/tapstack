@@ -77,11 +77,17 @@ export async function addProgramCard(p: ProgramInput): Promise<string | null> {
   return null;
 }
 
-export async function removeProgramCard(id: string): Promise<string | null> {
+// take any card out of the stack. tapstack cards are only hidden, so stamps come back if you join again.
+// paper cards and other programs only live here, so those are deleted
+export async function removeCard(id: string, source: "tapstack" | "paper" | "program"): Promise<string | null> {
   const supabase = await createClient();
-  const { error } = await supabase.from("personal_cards").delete().eq("id", id).eq("kind", "program");
+  const { error } =
+    source === "tapstack"
+      ? await supabase.rpc("hide_membership", { p_membership_id: id })
+      : await supabase.from("personal_cards").delete().eq("id", id).is("transferred_at", null);
   if (error) return error.message;
   revalidatePath("/");
+  revalidatePath("/explore");
   return null;
 }
 

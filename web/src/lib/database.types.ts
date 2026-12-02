@@ -21,6 +21,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           day: number
           month: number
@@ -40,6 +41,7 @@ export type Database = {
           asked_at: string
           shop_id: string
         }
+        ComputedFields: never
         Insert: {
           asked_at?: string
           shop_id: string
@@ -66,6 +68,7 @@ export type Database = {
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           membership_id: string
           note?: string | null
@@ -102,7 +105,10 @@ export type Database = {
           shop_id: string
           source: string | null
           user_id: string
+          balance: number | null
+          promo_multiplier: number | null
         }
+        ComputedFields: "balance" | "promo_multiplier"
         Insert: {
           card_back_image_path?: string | null
           card_image_aspect?: number | null
@@ -145,7 +151,7 @@ export type Database = {
           id: string
           kind: string
           offer_id: string | null
-          payload: Json
+          payload: NonNullable<Json>
           predicted: number
           promo_id: string | null
           run_id: string | null
@@ -154,6 +160,7 @@ export type Database = {
           title: string
           why: string
         }
+        ComputedFields: never
         Insert: {
           cost?: number
           created_at?: string
@@ -161,7 +168,7 @@ export type Database = {
           id?: string
           kind: string
           offer_id?: string | null
-          payload?: Json
+          payload?: NonNullable<Json>
           predicted?: number
           promo_id?: string | null
           run_id?: string | null
@@ -177,7 +184,7 @@ export type Database = {
           id?: string
           kind?: string
           offer_id?: string | null
-          payload?: Json
+          payload?: NonNullable<Json>
           predicted?: number
           promo_id?: string | null
           run_id?: string | null
@@ -220,24 +227,25 @@ export type Database = {
       night_shift_runs: {
         Row: {
           id: string
-          notes: Json
+          notes: NonNullable<Json>
           ran_at: string
           shop_id: string
-          stats: Json
+          stats: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           id?: string
-          notes?: Json
+          notes?: NonNullable<Json>
           ran_at?: string
           shop_id: string
-          stats?: Json
+          stats?: NonNullable<Json>
         }
         Update: {
           id?: string
-          notes?: Json
+          notes?: NonNullable<Json>
           ran_at?: string
           shop_id?: string
-          stats?: Json
+          stats?: NonNullable<Json>
         }
         Relationships: [
           {
@@ -261,6 +269,7 @@ export type Database = {
           updated_at: string
           weekly_budget: number
         }
+        ComputedFields: never
         Insert: {
           allow_birthday?: boolean
           allow_boosts?: boolean
@@ -300,6 +309,7 @@ export type Database = {
           membership_id: string
           offer_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           held_back: boolean
@@ -339,6 +349,7 @@ export type Database = {
           offer_id: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -383,6 +394,7 @@ export type Database = {
           offer_id: string
           used_by: string | null
         }
+        ComputedFields: never
         Insert: {
           bill?: number | null
           created_at?: string
@@ -439,6 +451,7 @@ export type Database = {
           starts_at: string
           value: number | null
         }
+        ComputedFields: never
         Insert: {
           audience?: string
           cost_per_use?: number | null
@@ -496,26 +509,35 @@ export type Database = {
       personal_cards: {
         Row: {
           category: string
+          code_format: string | null
+          color_hex: string | null
           created_at: string | null
           id: string
           image_aspect: number | null
           image_back_aspect: number | null
           image_back_path: string | null
           image_path: string | null
+          kind: string
+          member_code: string | null
           pending_stamps: number
           shop_name: string
           stamps_needed: number
           transferred_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           category: string
+          code_format?: string | null
+          color_hex?: string | null
           created_at?: string | null
           id?: string
           image_aspect?: number | null
           image_back_aspect?: number | null
           image_back_path?: string | null
           image_path?: string | null
+          kind?: string
+          member_code?: string | null
           pending_stamps?: number
           shop_name: string
           stamps_needed: number
@@ -524,12 +546,16 @@ export type Database = {
         }
         Update: {
           category?: string
+          code_format?: string | null
+          color_hex?: string | null
           created_at?: string | null
           id?: string
           image_aspect?: number | null
           image_back_aspect?: number | null
           image_back_path?: string | null
           image_path?: string | null
+          kind?: string
+          member_code?: string | null
           pending_stamps?: number
           shop_name?: string
           stamps_needed?: number
@@ -564,6 +590,7 @@ export type Database = {
           upload_path: string | null
           width_in: number | null
         }
+        ComputedFields: never
         Insert: {
           color?: string | null
           cta?: string | null
@@ -630,6 +657,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           display_name?: string | null
           updated_at?: string
@@ -650,6 +678,7 @@ export type Database = {
           receipt_key: string
           shop_id: string
         }
+        ComputedFields: never
         Insert: {
           bill?: number | null
           created_at?: string
@@ -690,6 +719,7 @@ export type Database = {
           membership_id: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string | null
@@ -726,6 +756,7 @@ export type Database = {
           reward: string
           stamps_used: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
@@ -770,6 +801,7 @@ export type Database = {
           points: number
           shop_id: string
         }
+        ComputedFields: never
         Insert: {
           cost?: number | null
           created_at?: string
@@ -805,6 +837,7 @@ export type Database = {
           role: Database["public"]["Enums"]["shop_role"]
           shop_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -837,6 +870,7 @@ export type Database = {
           shop_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           role: Database["public"]["Enums"]["shop_role"]
           shop_id: string
@@ -871,6 +905,7 @@ export type Database = {
           paused_at: string | null
           timezone: string
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           category: string
@@ -914,6 +949,7 @@ export type Database = {
           spend_per_visit: number | null
           stamps_needed: number
         }
+        ComputedFields: never
         Insert: {
           cooldown_minutes?: number
           earn_type?: string
@@ -966,6 +1002,7 @@ export type Database = {
           start_time: string | null
           starts_at: string
         }
+        ComputedFields: never
         Insert: {
           audience?: string
           days_of_week?: number[] | null
@@ -1013,6 +1050,7 @@ export type Database = {
           reason: string
           visit_id: string | null
         }
+        ComputedFields: never
         Insert: {
           amount?: number
           bill?: number | null
@@ -1055,6 +1093,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           claimed_stamps: number
           code: string
@@ -1104,7 +1143,12 @@ export type Database = {
         Returns: number
       }
       balance: {
-        Args: { m: Database["public"]["Tables"]["memberships"]["Row"] }
+        Args: {
+          m: Omit<
+            Database["public"]["Tables"]["memberships"]["Row"],
+            Database["public"]["Tables"]["memberships"]["ComputedFields"]
+          >
+        }
         Returns: number
       }
       card_history: {
@@ -1131,8 +1175,8 @@ export type Database = {
           value: number
         }[]
       }
-      claim_invites: { Args: never; Returns: number }
-      cleanup_demo: { Args: never; Returns: undefined }
+      claim_invites: { Args: Record<PropertyKey, never>; Returns: number }
+      cleanup_demo: { Args: Record<PropertyKey, never>; Returns: undefined }
       complete_transfer: {
         Args: { p_code: string; p_confirmed: number; p_shop_id: string }
         Returns: number
@@ -1174,7 +1218,7 @@ export type Database = {
           ref: string
         }[]
       }
-      create_demo_shop: { Args: never; Returns: string }
+      create_demo_shop: { Args: Record<PropertyKey, never>; Returns: string }
       day_events: {
         Args: { p_day: string; p_shop_id: string; p_tz?: string }
         Returns: {
@@ -1273,7 +1317,7 @@ export type Database = {
           value: number
         }[]
       }
-      night_shift_all: { Args: never; Returns: number }
+      night_shift_all: { Args: Record<PropertyKey, never>; Returns: number }
       night_shift_apply_idea: {
         Args: { p_idea_id: string }
         Returns: undefined
@@ -1286,8 +1330,14 @@ export type Database = {
       night_shift_proof: { Args: { p_shop_id: string }; Returns: Json }
       offer_ok: {
         Args: {
-          p_card: Database["public"]["Tables"]["memberships"]["Row"]
-          p_offer: Database["public"]["Tables"]["offers"]["Row"]
+          p_card: Omit<
+            Database["public"]["Tables"]["memberships"]["Row"],
+            Database["public"]["Tables"]["memberships"]["ComputedFields"]
+          >
+          p_offer: Omit<
+            Database["public"]["Tables"]["offers"]["Row"],
+            Database["public"]["Tables"]["offers"]["ComputedFields"]
+          >
         }
         Returns: boolean
       }
@@ -1320,7 +1370,12 @@ export type Database = {
         }[]
       }
       promo_multiplier: {
-        Args: { p_card: Database["public"]["Tables"]["memberships"]["Row"] }
+        Args: {
+          p_card: Omit<
+            Database["public"]["Tables"]["memberships"]["Row"],
+            Database["public"]["Tables"]["memberships"]["ComputedFields"]
+          >
+        }
         Returns: number
       }
       redeem_level: {
